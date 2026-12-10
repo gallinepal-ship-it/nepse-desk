@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NEPSE trading desk</title>
-<meta name="claude:search" content="A trading and research desk for the Nepal Stock Exchange (NEPSE) on real exchange data: index chart, market map by sector, market risk gauge, screener of every listed stock with fall-risk percentages and short- and long-term signals, a smart investment planner, company profiles with financial history, outlook and official disclosures, an IPO calendar with company briefs, allotment odds and post-listing returns, portfolio risk and a brokerage cost calculator. Looks like a clean financial terminal with a deep blue header. Also called a stock dashboard, market screener or investment tracker.">
+<meta name="claude:search" content="A trading and research desk for the Nepal Stock Exchange (NEPSE) on real exchange data: index chart, market map by sector, market risk gauge, screener of every listed stock with fall-risk percentages and short- and long-term signals, a smart investment planner, a portfolio tracker with WACC, tax-aware P&L, dividends and MeroShare import, a broker directory with one-click links to each broker's TMS, company profiles with financial history, outlook and official disclosures, an IPO calendar with company briefs, allotment odds and post-listing returns, portfolio risk and a brokerage cost calculator. Looks like a clean financial terminal with a deep blue header. Also called a stock dashboard, market screener or investment tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -40,7 +40,7 @@ nav a.on{background:var(--bg);color:var(--ink)}
 .kpi{background:var(--panel);border-radius:10px;padding:10px 14px}
 .kpi small{display:block;color:var(--mute);font-size:13px}
 .kpi b{font:700 clamp(19px,2.2vw,24px) "Inter Tight",sans-serif;white-space:nowrap}
-.kpi i{font-style:normal;font-size:13px;white-space:nowrap}
+.kpi i{font-style:normal;font-size:13px}
 .up{color:var(--up)}.dn{color:var(--dn)}.wn{color:var(--warn)}
 .grid2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
@@ -130,6 +130,18 @@ dialog::backdrop{background:#0008}
 .ibody p{margin:6px 0 10px}
 .ttl{background:none;border:0;padding:0;min-height:0;font:600 15px Inter,sans-serif;color:var(--blue2);cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:900px){.dabout,.ibody{grid-template-columns:minmax(0,1fr)}}
+
+.btn{display:inline-flex;align-items:center;text-decoration:none;font:500 14px Inter,sans-serif}
+a.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.mini{min-height:32px;padding:0 9px;font-size:13px}
+.tk{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:12px 0}
+.steps li{counter-increment:st;display:grid;grid-template-columns:2em minmax(0,1fr);gap:8px;padding:6px 0;font-size:14px}
+.steps li::before{content:counter(st);width:1.7em;height:1.7em;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:600;font-size:13px}
+.safe{border-left:4px solid var(--up);background:var(--panel);padding:10px 12px;border-radius:6px;font-size:14px;margin:10px 0}
+.bk{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bk b{font:700 20px "Inter Tight",sans-serif}
 footer{color:var(--mute);font-size:13px;border-top:1px solid var(--rule)}
 .srcbar{padding-block:10px 0;font-size:13px;color:var(--mute)}
 main .band.view{padding-top:14px}
@@ -146,7 +158,7 @@ a{color:var(--blue2)}
     <div class="clock" id="clock"></div>
   </div>
   <nav id="nav">
-    <a href="#overview">Market</a><a href="#screener">Screener</a><a href="#ideas">Where to invest</a><a href="#ipo">IPOs</a><a href="#portfolio">Portfolio &amp; risk</a><a href="#tools">Costs &amp; data</a>
+    <a href="#overview">Market</a><a href="#screener">Screener</a><a href="#ideas">Where to invest</a><a href="#ipo">IPOs</a><a href="#portfolio">Portfolio</a><a href="#broker">Broker &amp; trade</a><a href="#tools">Costs &amp; data</a>
   </nav>
 </header>
 
@@ -232,16 +244,46 @@ a{color:var(--blue2)}
 
 <section class="view band" id="v-portfolio"><div class="wrap">
   <h1 id="pfhead">Portfolio</h1>
-  <p class="note">Add what you hold. Valued at today's prices and kept in this browser only.</p>
+  <p class="note">Record your buys and sells, or import from MeroShare. Average cost (WACC) includes broker commission, SEBON fee and DP charge, as MeroShare calculates it. Everything stays in this browser.</p>
   <div class="kpis" id="pfkpis"></div>
   <div class="grid2">
-    <div class="card"><h3>Holdings</h3>
-      <form id="pfform" class="filters"><label>Symbol<input id="p-sym" list="syms" required style="width:8em" autocomplete="off"></label><label>Units<input id="p-u" type="number" min="1" required style="width:6em"></label><label>Buy price<input id="p-px" type="number" step="0.1" min="0" required style="width:7em"></label><button class="pri" type="submit">Add</button></form>
-      <datalist id="syms"></datalist>
-      <div class="scroll"><table id="pftbl"><thead><tr><th>Symbol</th><th class="n">Units</th><th class="n">Cost</th><th class="n">LTP</th><th class="n">Value</th><th class="n">P&amp;L</th><th class="n">Risk</th><th></th></tr></thead><tbody></tbody></table></div>
-    </div>
-    <div class="card"><h3>Sector exposure</h3><div class="rows" id="pfsec"></div><h3 style="margin-top:16px">Risk check</h3><ul class="why" id="pfwarn"></ul></div>
+    <div class="card"><h3>Value vs investing the same money in NEPSE</h3><div class="fig" style="min-height:260px"><svg id="pfsvg"></svg></div><p class="note" id="pfchartnote" style="margin:6px 0 0"></p></div>
+    <div class="card"><h3>Sector exposure</h3><div class="rows" id="pfsec"></div><h3 style="margin-top:16px">Risk check and alerts</h3><ul class="why" id="pfwarn"></ul></div>
   </div>
+  <div class="card" style="margin-top:18px"><h3>Holdings</h3>
+    <div class="scroll"><table id="pftbl"><thead><tr><th>Symbol</th><th class="n">Units</th><th class="n">WACC</th><th class="n">LTP</th><th class="n">Value</th><th class="n">P&amp;L</th><th class="n">Net if sold today</th><th class="n">Dividend/yr</th><th>Signal</th><th>Trade</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="card"><h3>Record a trade</h3>
+      <datalist id="syms"></datalist><form id="txform" class="tk"><label>Type<select id="t-side"><option value="B">Buy</option><option value="S">Sell</option><option value="I">IPO / right allotment</option><option value="N">Bonus shares</option></select></label><label>Symbol<input id="t-sym" list="syms" required autocomplete="off"></label><label>Units<input id="t-u" type="number" min="1" required></label><label>Price (Rs)<input id="t-px" type="number" step="0.1" min="0"></label><label>Date<input id="t-d" type="date" required></label><button class="pri" type="submit" style="align-self:end">Save trade</button></form>
+      <p class="note" id="txmsg">Fees are added automatically for buys and sells. IPO and right allotments are recorded at the issue price, bonus shares at Rs 0.</p>
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">All trades</summary><div class="scroll"><table id="txtbl"><thead><tr><th>Date</th><th>Type</th><th>Symbol</th><th class="n">Units</th><th class="n">Price</th><th></th></tr></thead><tbody></tbody></table></div></details>
+    </div>
+    <div class="card"><h3>Import from MeroShare</h3>
+      <p class="note" style="margin-top:0">In MeroShare open My Shares or My WACC, select the table and paste it here. Each line needs a symbol and units; a third number is read as the WACC rate. Lines without a rate are valued at today's price.</p>
+      <textarea id="imp" placeholder="NABIL 100 520.5&#10;UPPER 300 240"></textarea>
+      <div class="seg" style="margin-top:8px"><button class="pri" id="impgo">Import holdings</button><button id="bkcopy">Copy backup</button><button id="bkrest">Restore backup</button><button id="pfclear">Clear all</button></div>
+      <p class="note" id="impmsg"></p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px"><h3>Watchlist</h3><p class="note" style="margin-top:0">Add stocks with the Watch button in any stock's detail view.</p><div class="scroll"><table id="wltbl"><thead><tr><th>Symbol</th><th class="n">LTP</th><th class="n">Day</th><th class="n">1M</th><th class="n">Fall risk</th><th>Signal</th><th></th></tr></thead><tbody></tbody></table></div></div>
+</div></section>
+
+<section class="view band" id="v-broker"><div class="wrap">
+  <h1 id="bkhead">Broker and trading</h1>
+  <div class="safe"><b>Your login stays with your broker.</b> NEPSE's online trading system (TMS) has no public connection for outside apps, and this app never asks for your TMS or MeroShare password. Pick your broker once: every Buy and Sell button then prepares an order ticket and opens your broker's official TMS, where you log in and place the order.</div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><h3>My broker</h3><label>Search by name or number<input id="bksel" list="bklist" placeholder="e.g. 58 or Naasa" autocomplete="off"></label><datalist id="bklist"></datalist><div id="bkme" style="margin-top:12px"></div></div>
+    <div class="card"><h3>Official links</h3><ul class="why">
+      <li><a href="https://meroshare.cdsc.com.np/" target="_blank" rel="noopener">MeroShare</a>: apply for IPOs, see your demat holdings and WACC, transfer shares (EDIS) after selling.</li>
+      <li><a href="https://www.nepalstock.com.np/" target="_blank" rel="noopener">Nepal Stock Exchange</a>: official prices, notices and company disclosures.</li>
+      <li><a href="https://www.sebon.gov.np/" target="_blank" rel="noopener">SEBON</a>: IPO prospectuses and the issue pipeline.</li>
+      <li><a href="https://cdsc.com.np/" target="_blank" rel="noopener">CDS and Clearing</a>: demat and depository participant list.</li></ul>
+      <h3 style="margin-top:10px">After you sell</h3><p class="note" style="margin-top:0">Transfer the shares in MeroShare (My EDIS) on the same day, or your broker can fine you. Sale money reaches your account in about two working days (T+2).</p></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h3>All brokers</h3><div class="filters"><label>Search<input id="bkq" autocomplete="off" placeholder="Name or number"></label><label>District<select id="bkd"><option value="">All districts</option></select></label></div>
+    <div class="scroll"><table id="bktbl"><thead><tr><th class="n">No.</th><th>Broker</th><th>Districts</th><th class="n">Rating</th><th class="n">Share transfer</th><th class="n">30-day turnover</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="note">Ratings and transfer times are investor reviews collected by ShareHub; few brokers have many reviews.</p></div>
 </div></section>
 
 <section class="view band" id="v-tools"><div class="wrap">
@@ -276,6 +318,7 @@ a{color:var(--blue2)}
 <footer class="band"><div class="wrap">NEPSE trades Monday to Friday, 11:00 to 15:00 Nepal time, with a ±10% daily price limit. Scores are model output on the data shown, not investment advice, and signals can be wrong. Size each position so its stop-loss would cost you no more than 1 to 2% of your capital.</div></footer>
 
 <dialog id="dlg"><div class="dhead"><div style="flex:1"><h2 id="d-t" style="margin:0"></h2><div class="note" id="d-s"></div></div><button id="d-x" aria-label="Close">Close</button></div><div class="dbody"><div><div class="fig" style="min-height:300px"><svg id="d-svg"></svg></div><div id="d-rsi"></div><div id="d-div"></div></div><div><div id="d-sig"></div><div class="facts" id="d-f" style="margin-top:12px"></div></div></div><div class="dabout" id="d-about"></div></dialog>
+<dialog id="odlg"><div class="dhead"><div style="flex:1"><h2 id="o-t" style="margin:0"></h2><div class="note" id="o-s"></div></div><button id="o-x" aria-label="Close">Close</button></div><div class="ibody" id="o-b"></div></dialog>
 <dialog id="idlg"><div class="dhead"><div style="flex:1"><h2 id="i-t" style="margin:0"></h2><div class="note" id="i-s"></div></div><button id="i-x" aria-label="Close">Close</button></div><div class="ibody" id="i-b"></div></dialog>
 
 <script src="model.js"></script>
@@ -283,7 +326,7 @@ a{color:var(--blue2)}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const f0=n=>Math.round(n).toLocaleString('en-IN');
+const f0=n=>(Math.round(n)||0).toLocaleString('en-IN');
 const f1=n=>n.toLocaleString('en-IN',{minimumFractionDigits:1,maximumFractionDigits:1});
 const f2=n=>n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pc=(n,d=2)=>(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(d)+'%';
@@ -428,7 +471,8 @@ $('#tbl thead').onclick=e=>{const th=e.target.closest('th');if(!th)return;const 
 /* ---------- ideas ---------- */
 function ideaRow(x,kind){
   const r=kind==='s'?x.why:kind==='l'?x.lwhy:[...x.why,...x.lwhy].filter(w=>/below|Below|overbought|Loss|Heavy|falling|Thin/.test(w));
-  const px=kind==='s'?`Entry about Rs ${f1(x.p)}<br><span class="up">Target ${f1(x.target)}</span> · <span class="dn">Stop ${f1(x.stop)}</span>`:kind==='l'?`Rs ${f1(x.p)}<br>${x.graham?'Fair value about Rs '+f0(x.graham):''}`:`Rs ${f1(x.p)}<br><span class="${cls(x.m1)}">${x.m1==null?'':pc(x.m1,1)+' in 1M'}</span>`;
+  let px=kind==='s'?`Entry about Rs ${f1(x.p)}<br><span class="up">Target ${f1(x.target)}</span> · <span class="dn">Stop ${f1(x.stop)}</span>`:kind==='l'?`Rs ${f1(x.p)}<br>${x.graham?'Fair value about Rs '+f0(x.graham):''}`:`Rs ${f1(x.p)}<br><span class="${cls(x.m1)}">${x.m1==null?'':pc(x.m1,1)+' in 1M'}</span>`;
+  if(kind!=='a')px+=`<br><button class="mini" data-trade="${esc(x.s)}|B" style="margin-top:4px">Buy</button>`;
   return`<div class="idea" data-s="${esc(x.s)}"><div><div class="sym">${esc(x.s)}</div><span class="pill ${riskCls(x.riskL)}">${x.riskL}</span></div><div><b>${esc(x.n)}</b><p>${r.slice(0,3).map(esc).join(' · ')||'Weak scores on trend and value'}</p></div><div class="px">${px}</div></div>`;
 }
 function renderIdeas(){
@@ -466,11 +510,11 @@ function renderPlan(){
   const ps=[...pr].sort((a,b)=>a-b),pLoss=pr.filter(v=>v<-0.1).length/pr.length*100,pBad=ps[Math.floor(ps.length*0.05)]*100;
   lastPlan=rows;
   $('#plan').innerHTML=`<div class="pl-sum">${[['Invest in shares',rs(spent),rows.length+' stocks, fees included'],['Keep as cash',rs(cash),(cash/amt*100).toFixed(0)+'% · market risk '+mktRisk],['Chance of a 10% fall in a month',pLoss.toFixed(0)+'%','for this mix, past year'],['A bad month (1 in 20)',pc(pBad,0),rs(V*pBad/100)+' on the shares']].map(([a,b,c])=>`<div class="kpi"><small>${a}</small><b>${b}</b> <i>${c}</i></div>`).join('')}</div>
-  <div class="scroll"><table><thead><tr><th>Buy</th><th>Why</th><th class="n">Price</th><th class="n">Units</th><th class="n">Amount</th><th class="n">Stop-loss</th><th class="n">Fall risk</th></tr></thead><tbody>${rows.map(o=>`<tr data-s="${esc(o.x.s)}"><td><span class="sym">${esc(o.x.s)}</span><div class="note" style="font-size:12px">${esc(o.x.sec)}</div></td><td style="white-space:normal;min-width:14em;font-size:13px">${esc((h==='st'?o.x.why:o.x.lwhy)[0]||'')}</td><td class="n">${f1(o.x.p)}</td><td class="n">${o.units}</td><td class="n">${f0(o.amount)}</td><td class="n dn">${f1(h==='st'?o.x.stop:o.x.p*0.85)}</td><td class="n">${o.x.lossP.toFixed(0)}%</td></tr>`).join('')}</tbody></table></div>
-  <div class="seg" style="margin-top:10px;align-items:center"><button class="pri" id="pl-add">Add this plan to my portfolio</button><span class="note" id="pl-msg">${h==='st'?'Sell any stock that closes below its stop-loss; take profits near the target in its detail view.':'Stop-loss set 15% below today\'s price for long-term holdings. Review the plan once a month and buy in two or three steps rather than all at once.'}</span></div>`;
+  <div class="scroll"><table><thead><tr><th>Buy</th><th>Why</th><th class="n">Price</th><th class="n">Units</th><th class="n">Amount</th><th class="n">Stop-loss</th><th class="n">Fall risk</th><th></th></tr></thead><tbody>${rows.map(o=>`<tr data-s="${esc(o.x.s)}"><td><span class="sym">${esc(o.x.s)}</span><div class="note" style="font-size:12px">${esc(o.x.sec)}</div></td><td style="white-space:normal;min-width:14em;font-size:13px">${esc((h==='st'?o.x.why:o.x.lwhy)[0]||'')}</td><td class="n">${f1(o.x.p)}</td><td class="n">${o.units}</td><td class="n">${f0(o.amount)}</td><td class="n dn">${f1(h==='st'?o.x.stop:o.x.p*0.85)}</td><td class="n">${o.x.lossP.toFixed(0)}%</td><td><button class="mini" data-trade="${esc(o.x.s)}|B|${o.units}">Buy</button></td></tr>`).join('')}</tbody></table></div>
+  <div class="seg" style="margin-top:10px;align-items:center"><button class="pri" id="pl-add">Record plan as bought</button><span class="note" id="pl-msg">${h==='st'?'Sell any stock that closes below its stop-loss; take profits near the target in its detail view.':'Stop-loss set 15% below today\'s price for long-term holdings. Review the plan once a month and buy in two or three steps rather than all at once.'}</span></div>`;
 }
 ['#pl-amt','#pl-h','#pl-r'].forEach(id=>$(id).addEventListener('input',renderPlan));
-document.addEventListener('click',e=>{if(e.target.id!=='pl-add'||!lastPlan.length)return;lastPlan.forEach(o=>pf.push([o.x.s,o.units,o.x.p]));store.set('nepse-pf-real',pf);renderPF();$('#pl-msg').innerHTML='Added. See <a href="#portfolio">Portfolio &amp; risk</a>.'});
+document.addEventListener('click',e=>{if(e.target.id!=='pl-add'||!lastPlan.length)return;lastPlan.forEach(o=>addTx({s:o.x.s,side:'B',u:o.units,px:o.x.p,d:TODAY}));renderPF();$('#pl-msg').innerHTML='Added. See <a href="#portfolio">Portfolio &amp; risk</a>.'});
 
 /* ---------- IPOs ---------- */
 const nmz=t=>String(t||'').toLowerCase().replace(/limited|ltd\.?|company|\(.*?\)|[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
@@ -483,7 +527,7 @@ function ipoCard(i){
   const st=open?'<span class="pill p-b">Open now</span>':up?'<span class="pill p-w">Upcoming</span>':'<span class="pill p-h">Closed</span>';
   let extra='';
   if(open||up){const sec=secGuess(i.co),ls=lstStats(sec),lots=Math.floor(i.units/10),p5=odds(i.units,5e5)*100,gain=10*(ls.f-100);
-    extra=`<div class="smart"><div><small>Lottery slots of 10 units</small><b>${f0(lots)}</b></div><div><small>Your chance</small>${i.res?'<b>Depends on eligible applicants</b>; usually far fewer than public issues':`<b>${p5<1?p5.toFixed(2):p5.toFixed(1)}%</b> if 5 lakh apply`}</div><div><small>Recent ${ls.own?sec.toLowerCase():''} IPOs, first-day close</small><b>Rs ${f0(ls.f)}</b> (${(ls.f/100).toFixed(1)}× issue price)</div><div><small>Risk for applicants</small><b class="up">Low</b>: pay Rs 1,000, released if not allotted</div><div><small>Gain if allotted</small><b>about Rs ${f0(gain)}</b> on 10 units at a typical first-day close${i.res?'':`; about Rs ${f0(gain*p5/100)} per application on average`}</div><div><small>Risk of buying after listing</small><b class="dn">High</b>: recent listings are ${Math.abs(ls.dd).toFixed(0)}% below their 30-day high</div></div><button class="lnk" data-ipo="${M.ipos.indexOf(i)}" style="margin-top:6px;margin-right:14px">Read the summary</button><button class="lnk" data-odds="${i.units}" style="margin-top:6px">Check my odds</button>`}
+    extra=`<div class="smart"><div><small>Lottery slots of 10 units</small><b>${f0(lots)}</b></div><div><small>Your chance</small>${i.res?'<b>Depends on eligible applicants</b>; usually far fewer than public issues':`<b>${p5<1?p5.toFixed(2):p5.toFixed(1)}%</b> if 5 lakh apply`}</div><div><small>Recent ${ls.own?sec.toLowerCase():''} IPOs, first-day close</small><b>Rs ${f0(ls.f)}</b> (${(ls.f/100).toFixed(1)}× issue price)</div><div><small>Risk for applicants</small><b class="up">Low</b>: pay Rs 1,000, released if not allotted</div><div><small>Gain if allotted</small><b>about Rs ${f0(gain)}</b> on 10 units at a typical first-day close${i.res?'':`; about Rs ${f0(gain*p5/100)} per application on average`}</div><div><small>Risk of buying after listing</small><b class="dn">High</b>: recent listings are ${Math.abs(ls.dd).toFixed(0)}% below their 30-day high</div></div><a class="btn pri mini" href="https://meroshare.cdsc.com.np/" target="_blank" rel="noopener" style="margin:6px 14px 0 0">Apply on MeroShare</a><button class="lnk" data-ipo="${M.ipos.indexOf(i)}" style="margin-top:6px;margin-right:14px">Read the summary</button><button class="lnk" data-odds="${i.units}" style="margin-top:6px">Check my odds</button>`}
   const lk=byName[nmz(i.co)];
   if(!open&&!up&&lk)extra=`<p>Listed as <button class="lnk" data-s="${esc(lk.x.s)}">${esc(lk.x.s)}</button> on ${dfull(lk.d)}: first-day close Rs ${f1(lk.f)}, now Rs ${f1(lk.now)} (${(lk.now/100).toFixed(1)}× the issue price).</p>`;
   return`<div class="ipo"><div><button class="ttl" data-ipo="${M.ipos.indexOf(i)}">${esc(i.co)}</button> ${st}${i.res?` <span class="pill p-h">${esc(i.res)} only</span>`:''}<p>${esc(i.type)} · ${f0(i.units)} units at Rs 100 · ${esc(i.range)}${o?' ('+dfull(i.open)+' to '+dfull(i.close)+')':''}</p><p>Announced ${esc(i.ann)}${i.url?` · <a href="${esc(i.url)}">Announcement</a>`:''}</p>${extra}</div><div>${open||up?`<div class="days">${dl}d</div><div class="note" style="text-align:right">${open?(dl===0?'closes today':'left'):'to open'}</div>`:''}</div></div>`;
@@ -512,29 +556,120 @@ function renderIPO(){
   renderOdds();
 }
 
-/* ---------- portfolio ---------- */
-let pf=store.get('nepse-pf-real',[]);
+/* ---------- portfolio: transactions, WACC, P&L ---------- */
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const TODAY=iso(today);
+const fees=a=>a>0?comm(a)+a*0.00015+25:0;
+let tx=store.get('nepse-tx',null);
+if(!tx){tx=(store.get('nepse-pf-real',[])||[]).map(([s,u,c],i)=>({id:Date.now()+i,s,side:'B',u,px:c,d:TODAY}));store.set('nepse-tx',tx)}
+let watch=store.get('nepse-watch',[]);
+const saveTx=()=>store.set('nepse-tx',tx);
+function addTx(t){tx.push({id:Date.now()+Math.random(),...t});saveTx()}
+function positions(){
+  const P={};let realized=0,taxPaid=0;
+  [...tx].sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id).forEach(t=>{
+    const p=P[t.s]||(P[t.s]={s:t.s,u:0,cost:0,start:t.d,real:0});
+    if(t.side==='S'){if(!p.u)return;const u=Math.min(t.u,p.u),w=p.cost/p.u,amt=u*t.px,g=amt-fees(amt)-w*u,days=(pd(t.d)-pd(p.start))/864e5,tax=g>0?g*(days>=365?0.05:0.075):0;p.real+=g-tax;realized+=g-tax;taxPaid+=tax;p.cost-=w*u;p.u-=u;if(!p.u)p.cost=0}
+    else{if(!p.u)p.start=t.d;const amt=t.u*(t.px||0);p.u+=t.u;p.cost+=amt+(t.side==='B'?fees(amt):0)}
+  });
+  return{P,realized,taxPaid};
+}
+let pfObs=null;
 function renderPF(){
-  const by=Object.fromEntries(S.map(x=>[x.s,x]));const h=pf.filter(([s])=>by[s]).map(([s,u,c])=>({x:by[s],u,c,val:u*by[s].p,cost:u*c}));
-  if(!h.length){$('#pfhead').textContent='Portfolio';$('#pfkpis').innerHTML='';$('#pftbl tbody').innerHTML='<tr><td colspan="8" class="note" style="padding:20px">No holdings yet. Add a symbol, units and your buy price above to see value, P&amp;L, beta, value-at-risk and concentration warnings.</td></tr>';$('#pfsec').innerHTML='<p class="note">Appears once you add holdings.</p>';$('#pfwarn').innerHTML='';return}
-  const V=h.reduce((a,b)=>a+b.val,0),C=h.reduce((a,b)=>a+b.cost,0),day=h.reduce((a,b)=>a+b.val*b.x.chg/(100+b.x.chg),0);
-  const beta=h.reduce((a,b)=>a+b.val/V*(b.x.beta??1),0);
-  const k=Math.min(120,...h.map(b=>b.x.cc.length-1));const rets=[];for(let t=k;t>=1;t--)rets.push(h.reduce((a,b)=>{const c=b.x.cc,L=c.length;return a+b.val/V*(c[L-t]/c[L-t-1]-1)},0));
-  const pvol=sd(rets),VaR=1.65*pvol*V,hhi=h.reduce((a,b)=>a+(b.val/V)**2,0);
-  $('#pfhead').textContent=`Portfolio ${rs(V)}, ${pc((V/C-1)*100,1)} on cost, beta ${beta.toFixed(2)}`;
-  $('#pfkpis').innerHTML=[['Market value',rs(V),pc(day/(V-day)*100)+' today',day],['Unrealised P&L',rs(V-C),pc((V/C-1)*100,1),V-C],['1-day value at risk (95%)',rs(VaR),(pvol*165).toFixed(1)+'% of value',0],['Portfolio beta',beta.toFixed(2),beta>1.1?'swings more than NEPSE':beta<0.9?'defensive':'moves with NEPSE',0],['Diversification',(1/hhi).toFixed(1),'effective holdings',0]].map(([a,b,c,d])=>`<div class="kpi"><small>${a}</small><b>${b}</b> <i class="${cls(d)}">${c}</i></div>`).join('');
-  $('#pftbl tbody').innerHTML=h.map((b,i)=>`<tr data-s="${esc(b.x.s)}"><td class="sym">${esc(b.x.s)}</td><td class="n">${f0(b.u)}</td><td class="n">${f1(b.c)}</td><td class="n">${f1(b.x.p)}</td><td class="n">${f0(b.val)}</td><td class="n ${cls(b.val-b.cost)}">${pc((b.val/b.cost-1)*100,1)}</td><td class="n"><span class="pill ${riskCls(b.x.riskL)}">${b.x.risk}</span></td><td><button data-rm="${i}" aria-label="Remove ${esc(b.x.s)}">Remove</button></td></tr>`).join('');
+  const by=Object.fromEntries(S.map(x=>[x.s,x])),{P,realized}=positions();
+  const h=Object.values(P).filter(p=>p.u>0&&by[p.s]).map(p=>{const x=by[p.s],val=p.u*x.p,days=Math.round((today-pd(p.start))/864e5),g=val-fees(val)-p.cost,tax=g>0?g*(days>=365?0.05:0.075):0;return{...p,x,val,wacc:p.cost/p.u,days,net:val-fees(val)-tax,tax,divY:p.u*(x.cash||0)}});
+  $('#txtbl tbody').innerHTML=tx.length?[...tx].sort((a,b)=>b.d.localeCompare(a.d)).map(t=>`<tr><td>${dfull(t.d)}</td><td>${{B:'Buy',S:'Sell',I:'IPO / right',N:'Bonus'}[t.side]}</td><td class="sym">${esc(t.s)}</td><td class="n">${f0(t.u)}</td><td class="n">${f1(t.px||0)}</td><td><button class="mini" data-deltx="${t.id}">Delete</button></td></tr>`).join(''):'<tr><td colspan="6" class="note">No trades yet.</td></tr>';
+  renderWatch(by);
+  if(!h.length){$('#pfhead').textContent=realized?`Portfolio: no open holdings, realised P&L ${rs(realized)}`:'Portfolio';$('#pfkpis').innerHTML='';$('#pftbl tbody').innerHTML='<tr><td colspan="10" class="note" style="padding:20px">No holdings yet. Record a trade, import from MeroShare, or use the planner under Where to invest.</td></tr>';$('#pfsec').innerHTML='<p class="note">Appears once you add holdings.</p>';$('#pfwarn').innerHTML='';$('#pfsvg').innerHTML='';$('#pfchartnote').textContent='';return}
+  const V=h.reduce((a,b)=>a+b.val,0),C=h.reduce((a,b)=>a+b.cost,0),day=h.reduce((a,b)=>a+b.val*b.x.chg/(100+b.x.chg),0),divY=h.reduce((a,b)=>a+b.divY,0),netAll=h.reduce((a,b)=>a+b.net,0);
+  const beta=h.reduce((a,b)=>a+b.val/V*(b.x.beta??1),0),k=Math.min(120,...h.map(b=>b.x.cc.length-1)),rets=[];for(let t=k;t>=1;t--)rets.push(h.reduce((a,b)=>{const c=b.x.cc,L=c.length;return a+b.val/V*(c[L-t]/c[L-t-1]-1)},0));
+  const VaR=1.65*sd(rets)*V,hhi=h.reduce((a,b)=>a+(b.val/V)**2,0);
+  $('#pfhead').textContent=`Portfolio ${rs(V)}: ${V>=C?'up':'down'} ${pc((V/C-1)*100,1).replace(/^[+−]/,'')} on cost, ${rs(divY)} a year in dividends`;
+  $('#pfkpis').innerHTML=[['Market value',rs(V),pc(day/(V-day)*100)+' today',day],['Unrealised P&L',rs(V-C),pc((V/C-1)*100,1)+' after buy fees',V-C],['Realised P&L',rs(realized),'after fees and tax',realized],['If you sold everything today',rs(netAll),'after fees and capital gains tax',netAll-C],['Dividend income',rs(divY)+'/yr',(divY/C*100).toFixed(1)+'% on cost, last cash rates',0],['1-day value at risk',rs(VaR),'95% · beta '+beta.toFixed(2)+' · '+(1/hhi).toFixed(1)+' effective holdings',0]].map(([a,b,c,d])=>`<div class="kpi"><small>${a}</small><b>${b}</b> <i class="${cls(d)}">${c}</i></div>`).join('');
+  $('#pftbl tbody').innerHTML=h.sort((a,b)=>b.val-a.val).map(b=>{const stop=b.x.p<b.wacc*0.85;return`<tr data-s="${esc(b.s)}"><td><span class="sym">${esc(b.s)}</span><div class="note" style="font-size:12px">${b.days} days · CGT ${b.days>=365?'5':'7.5'}%</div></td><td class="n">${f0(b.u)}</td><td class="n">${f1(b.wacc)}</td><td class="n">${f1(b.x.p)}</td><td class="n">${f0(b.val)}</td><td class="n ${cls(b.val-b.cost)}">${pc((b.val/b.cost-1)*100,1)}</td><td class="n">${f0(b.net)}</td><td class="n">${b.divY?f0(b.divY):'–'}</td><td><span class="pill ${sigCls(b.x.sig)}">${b.x.sig}</span>${stop?' <span class="pill p-s">Below stop</span>':''}</td><td><button class="mini" data-trade="${esc(b.s)}|B">Buy</button> <button class="mini" data-trade="${esc(b.s)}|S|${b.u}">Sell</button></td></tr>`}).join('');
   const sx={};h.forEach(b=>sx[b.x.sec]=(sx[b.x.sec]||0)+b.val);const se=Object.entries(sx).sort((a,b)=>b[1]-a[1]);
   $('#pfsec').innerHTML=se.map(([s,v])=>`<div class="row" style="grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.5em"><span>${esc(s)}</span><div class="bar"><i style="left:0;width:${v/V*100}%;background:${v/V>0.35?'var(--dn)':'var(--blue2)'}"></i></div><b>${(v/V*100).toFixed(0)}%</b></div>`).join('');
-  const w=[];h.forEach(b=>{if(b.val/V>0.15&&h.length>1)w.push(`${b.x.s} is ${(b.val/V*100).toFixed(0)}% of the portfolio; consider trimming toward 15%.`);if(b.x.p<b.c*0.85)w.push(`${b.x.s} is ${((1-b.x.p/b.c)*100).toFixed(0)}% below cost and the model says ${b.x.sig.toLowerCase()}.`);if(b.x.eps!=null&&b.x.eps<=0)w.push(`${b.x.s} is loss-making on its latest report.`);if(!b.x.liq)w.push(`${b.x.s} trades thinly; exits can be slow.`)});
+  const w=[];h.forEach(b=>{if(b.x.p<b.wacc*0.85)w.push(`${b.s} is ${((1-b.x.p/b.wacc)*100).toFixed(0)}% below your average cost, past a 15% stop-loss; the model says ${b.x.sig.toLowerCase()}.`);if(b.x.p>=b.x.target&&b.x.p>b.wacc)w.push(`${b.s} is near its short-term target; consider taking some profit.`);if(b.val/V>0.15&&h.length>1)w.push(`${b.s} is ${(b.val/V*100).toFixed(0)}% of the portfolio; trim toward 15%.`);if(b.days>=330&&b.days<365&&b.val>b.cost)w.push(`${b.s}: wait ${365-b.days} more days to pay 5% capital gains tax instead of 7.5%.`);if(b.x.eps!=null&&b.x.eps<=0)w.push(`${b.s} is loss-making on its latest report.`);if(!b.x.liq)w.push(`${b.s} trades thinly; selling can take time.`)});
   se.forEach(([s,v])=>{if(v/V>0.35)w.push(`${s} is ${(v/V*100).toFixed(0)}% of the portfolio; one sector shock would hit hard.`)});
-  if(beta>1.15)w.push(`High beta: a 10% NEPSE fall would cost about ${(beta*10).toFixed(0)}%. Commercial banks and dividend payers lower it.`);
-  if(!w.length)w.push('No red flags: diversified, no oversized or loss-making positions.');
+  if(beta>1.15)w.push(`High beta: a 10% NEPSE fall would cost about ${(beta*10).toFixed(0)}%.`);
+  if(!w.length)w.push('No alerts: no position below its stop, oversized or loss-making.');
   $('#pfwarn').innerHTML=w.map(x=>`<li>${esc(x)}</li>`).join('');
+  drawPF();
 }
-$('#pfform').onsubmit=e=>{e.preventDefault();const s=$('#p-sym').value.trim().toUpperCase();if(!S.find(x=>x.s===s)){$('#p-sym').setCustomValidity('Not a listed equity symbol');$('#p-sym').reportValidity();return}pf.push([s,+$('#p-u').value,+$('#p-px').value]);store.set('nepse-pf-real',pf);e.target.reset();renderPF()};
-$('#p-sym').oninput=()=>{$('#p-sym').setCustomValidity('');const x=S.find(x=>x.s===$('#p-sym').value.trim().toUpperCase());if(x&&!$('#p-px').value)$('#p-px').placeholder=f1(x.p)};
-$('#pftbl').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){e.stopPropagation();pf.splice(+b.dataset.rm,1);store.set('nepse-pf-real',pf);renderPF()}},true);
+function drawPF(){
+  const svg=$('#pfsvg');if(!svg.clientWidth||!tx.length)return;
+  const by=Object.fromEntries(S.map(x=>[x.s,x])),first=[...tx].map(t=>t.d).sort()[0];let i0=DATES.findIndex(d=>d>=first);if(i0<0)i0=N-1;
+  const sorted=[...tx].sort((a,b)=>a.d.localeCompare(b.d));const val=[],bench=[],dts=[];let hold={},idxU=0,j=0;
+  for(let t=Math.max(0,i0-1);t<N;t++){
+    while(j<sorted.length&&sorted[j].d<=DATES[t]){const q=sorted[j++],x=by[q.s];if(!x){continue}const L=x.cc.length,c=x.cc[L-(N-t)]??x.p;
+      if(q.side==='S'){const pr=hold[q.s]||0,u=Math.min(q.u,pr);if(pr){const tot=Object.entries(hold).reduce((a,[k,v])=>a+v*(by[k]?.cc[by[k].cc.length-(N-t)]??0),0);idxU-=idxU*(u*c)/(tot||1)}hold[q.s]=pr-u}
+      else{hold[q.s]=(hold[q.s]||0)+q.u;idxU+=q.u*(q.px||0)/INDEX[t]}}
+    dts.push(DATES[t]);val.push(Object.entries(hold).reduce((a,[k,v])=>{const x=by[k];if(!x)return a;const L=x.cc.length,c=x.cc[L-(N-t)];return a+v*(c??x.p)},0));bench.push(idxU*INDEX[t]);
+  }
+  if(val.length<3){svg.innerHTML='';$('#pfchartnote').textContent='The chart fills in as your trades get older. Record past buys with their real dates to see your full history.';return}
+  lineChart(svg,[{v:val,c:'var(--blue2)',w:2},{v:bench,c:'var(--mute)',dash:1}],dts,{area:'var(--blue2)'});
+  const r1=val.at(-1),r2=bench.at(-1);$('#pfchartnote').textContent=`Blue: your holdings. Grey dashed: the same money put into the NEPSE index on the same days. You are ${r1>=r2?'ahead':'behind'} by ${rs(Math.abs(r1-r2))}.`;
+}
+pfObs=new ResizeObserver(()=>drawPF());pfObs.observe($('#pfsvg'));
+function renderWatch(by){
+  by=by||Object.fromEntries(S.map(x=>[x.s,x]));const w=watch.filter(s=>by[s]).map(s=>by[s]);
+  $('#wltbl tbody').innerHTML=w.length?w.map(x=>`<tr data-s="${esc(x.s)}"><td class="sym">${esc(x.s)}</td><td class="n">${f1(x.p)}</td><td class="n ${cls(x.chg)}">${pc(x.chg)}</td><td class="n ${cls(x.m1)}">${x.m1==null?'–':pc(x.m1,1)}</td><td class="n">${x.lossP==null?'–':x.lossP.toFixed(0)+'%'}</td><td><span class="pill ${sigCls(x.sig)}">${x.sig}</span></td><td><button class="mini" data-trade="${esc(x.s)}|B">Buy</button> <button class="mini" data-unwatch="${esc(x.s)}">Remove</button></td></tr>`).join(''):'<tr><td colspan="7" class="note">Nothing on your watchlist yet.</td></tr>';
+}
+$('#t-d').value=TODAY;
+$('#t-side').oninput=()=>{const v=$('#t-side').value;if(v==='N')$('#t-px').value=0;if(v==='I')$('#t-px').value=100};
+$('#t-sym').oninput=()=>{$('#t-sym').setCustomValidity('');const x=S.find(x=>x.s===$('#t-sym').value.trim().toUpperCase());if(x&&!$('#t-px').value)$('#t-px').placeholder=f1(x.p)};
+$('#txform').onsubmit=e=>{e.preventDefault();const s=$('#t-sym').value.trim().toUpperCase(),side=$('#t-side').value,u=+$('#t-u').value,px=$('#t-px').value===''?(S.find(x=>x.s===s)?.p||0):+$('#t-px').value,d=$('#t-d').value;
+  if(!S.find(x=>x.s===s)){$('#t-sym').setCustomValidity('Not a listed equity symbol');$('#t-sym').reportValidity();return}
+  if(side==='S'){const p=positions().P[s];if(!p||p.u<u){$('#t-u').setCustomValidity(`You hold ${p?p.u:0} units`);$('#t-u').reportValidity();return}}
+  addTx({s,side,u,px,d});$('#txmsg').textContent=`Saved: ${({B:'bought',S:'sold',I:'allotted',N:'bonus'})[side]} ${u} ${s}.`;$('#t-u').value='';$('#t-px').value='';$('#t-sym').value='';renderPF()};
+$('#t-u').oninput=()=>$('#t-u').setCustomValidity('');
+$('#impgo').onclick=()=>{const syms=new Set(S.map(x=>x.s));let n=0,nr=0;const skip=[];
+  $('#imp').value.split(/\r?\n/).forEach(l=>{const toks=l.toUpperCase().split(/[\s,\t|]+/).filter(Boolean),sym=toks.find(t=>syms.has(t));if(!sym){if(/[A-Z]{2,}/.test(l)&&/\d/.test(l))skip.push(l.trim().split(/\s+/)[0].slice(0,12));return}
+    const nums=toks.slice(toks.indexOf(sym)+1).map(t=>+t.replace(/,/g,'')).filter(v=>isFinite(v)&&v>0);if(!nums.length)return;const u=Math.round(nums[0]),px=nums[1]||S.find(x=>x.s===sym).p;if(!nums[1])nr++;addTx({s:sym,side:'I',u,px,d:TODAY});n++});
+  $('#impmsg').textContent=n?`Imported ${n} holding${n>1?'s':''}${nr?`; ${nr} without a rate were valued at today's price`:''}.${skip.length?' Skipped: '+skip.slice(0,4).join(', '):''}`:'No lines with a listed symbol and units were found.';if(n){$('#imp').value='';renderPF()}};
+$('#bkcopy').onclick=async()=>{const t=JSON.stringify({app:'nepse-desk',v:1,tx,watch});try{await navigator.clipboard.writeText(t);$('#impmsg').textContent='Backup copied. Paste it somewhere safe; use Restore to load it on another device.'}catch(e){$('#imp').value=t;$('#impmsg').textContent='Clipboard blocked here; the backup is in the box above to copy.'}};
+$('#bkrest').onclick=()=>{try{const o=JSON.parse($('#imp').value);if(o.app!=='nepse-desk'||!Array.isArray(o.tx))throw 0;tx=o.tx.filter(t=>t&&typeof t.s==='string'&&/^[BSIN]$/.test(t.side)&&t.u>0&&/^\d{4}-\d\d-\d\d$/.test(t.d)).map(t=>({id:+t.id||Date.now()+Math.random(),s:t.s.toUpperCase(),side:t.side,u:+t.u,px:+t.px||0,d:t.d}));watch=(o.watch||[]).filter(x=>typeof x==='string');saveTx();store.set('nepse-watch',watch);$('#imp').value='';$('#impmsg').textContent=`Restored ${tx.length} trade${tx.length===1?'':'s'}.`;renderPF()}catch(e){$('#impmsg').textContent='Paste a backup made with Copy backup into the box first.'}};
+let clearArm=0;$('#pfclear').onclick=()=>{if(!clearArm){clearArm=1;$('#pfclear').textContent='Tap again to clear';setTimeout(()=>{clearArm=0;$('#pfclear').textContent='Clear all'},4000);return}tx=[];saveTx();clearArm=0;$('#pfclear').textContent='Clear all';$('#impmsg').textContent='All trades cleared.';renderPF()};
+document.addEventListener('click',e=>{const d=e.target.closest('[data-deltx]');if(d){tx=tx.filter(t=>String(t.id)!==d.dataset.deltx);saveTx();renderPF();return}const u=e.target.closest('[data-unwatch]');if(u){e.stopPropagation();watch=watch.filter(s=>s!==u.dataset.unwatch);store.set('nepse-watch',watch);renderWatch()}},true);
+
+/* ---------- broker, order ticket ---------- */
+let myBk=store.get('nepse-broker',null);
+const bkOf=no=>(M.brokers||[]).find(b=>b.no===no);
+const tmsUrl=b=>'https://'+b.tms+'/login';
+function renderBroker(){
+  const B=M.brokers||[];
+  $('#bklist').innerHTML=B.map(b=>`<option value="${b.no} · ${esc(b.name)}"></option>`).join('');
+  const ds=[...new Set(B.flatMap(b=>b.dist))].sort();if($('#bkd').options.length<2)$('#bkd').innerHTML+=ds.map(d=>`<option>${esc(d)}</option>`).join('');
+  const me=myBk&&bkOf(myBk);
+  $('#bkhead').textContent=me?`Broker and trading: you trade with ${me.name} (no. ${me.no})`:'Broker and trading: choose your broker';
+  $('#bkme').innerHTML=me?`<div class="bk"><b>${esc(me.name)}</b><span class="pill p-h">Broker no. ${me.no}</span></div><p class="note">${me.rate?`Rated ${me.rate.toFixed(1)}/5 by ${me.nr} investors · shares transferred in about ${me.xfer?.toFixed(1)} days · `:''}${esc(me.dist.join(', '))} · phone ${esc(me.ph)}</p><div class="acts"><a class="btn pri" href="${tmsUrl(me)}" target="_blank" rel="noopener">Open my TMS</a><a class="btn" href="https://meroshare.cdsc.com.np/" target="_blank" rel="noopener">Open MeroShare</a><button id="bkchange">Change broker</button></div>`:'<p class="note">Type your broker\'s name or number above. You can find the number on your TMS address, for example tms58 is broker 58.</p>';
+  const q=$('#bkq').value.trim().toLowerCase(),d=$('#bkd').value;
+  $('#bktbl tbody').innerHTML=B.filter(b=>(!q||b.name.toLowerCase().includes(q)||String(b.no)===q)&&(!d||b.dist.includes(d))).map(b=>`<tr><td class="n">${b.no}</td><td style="white-space:normal;min-width:12em">${esc(b.name)}${b.no===myBk?' <span class="pill p-b">Mine</span>':''}</td><td style="white-space:normal;min-width:10em;font-size:13px">${esc(b.dist.slice(0,4).join(', '))}${b.dist.length>4?' +'+(b.dist.length-4):''}</td><td class="n">${b.rate?b.rate.toFixed(1)+' ('+b.nr+')':'–'}</td><td class="n">${b.xfer?b.xfer.toFixed(1)+' days':'–'}</td><td class="n">${rs(b.to30)}</td><td><a class="btn mini" href="${tmsUrl(b)}" target="_blank" rel="noopener">TMS</a> <button class="mini" data-mybk="${b.no}">Set as mine</button></td></tr>`).join('');
+}
+$('#bksel').addEventListener('change',()=>{const no=parseInt($('#bksel').value);if(bkOf(no)){myBk=no;store.set('nepse-broker',no);$('#bksel').value='';renderBroker()}});
+['#bkq','#bkd'].forEach(id=>$(id).addEventListener('input',renderBroker));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mybk]');if(b){myBk=+b.dataset.mybk;store.set('nepse-broker',myBk);renderBroker();if(odlg.open)openTicket(tkState.s,tkState.side,tkState.u);return}if(e.target.id==='bkchange'){myBk=null;store.set('nepse-broker',null);renderBroker();$('#bksel').focus()}});
+const odlg=$('#odlg');let tkState={};
+function openTicket(sym,side,units){
+  const x=S.find(s=>s.s===sym);if(!x)return;tkState={s:sym,side,u:units};
+  const held=positions().P[sym]?.u||0,me=myBk&&bkOf(myBk),u=units||(side==='S'?held:10);
+  $('#o-t').textContent=`${side==='S'?'Sell':'Buy'} ${x.s}`;$('#o-s').textContent=`${x.n} · last price Rs ${f1(x.p)} · today's limits Rs ${f1(x.prev*0.9)} to Rs ${f1(x.prev*1.1)}${held?' · you hold '+held:''}`;
+  $('#o-b').innerHTML=`<div><div class="tk"><label>Units<input id="tk-u" type="number" min="1" step="1" value="${u}"></label><label>Limit price (Rs)<input id="tk-p" type="number" step="0.1" value="${x.p}"></label></div><div class="out" id="tk-out" style="margin-top:10px"></div>
+    <ol class="steps"><li><span>Copy the order ticket.</span></li><li><span>${me?`Open <b>${esc(me.name)}</b>'s TMS and log in.`:'Choose your broker below, then open its TMS and log in.'}</span></li><li><span>Go to Order Management, choose ${side==='S'?'Sell':'Buy'}, enter the symbol, units and price, and submit.</span></li><li><span>${side==='S'?'After it executes, transfer the shares in MeroShare (My EDIS) the same day.':'Shares reach your demat account in about two working days (T+2).'} Then record the trade here.</span></li></ol>
+    <div class="acts"><button class="pri" id="tk-copy">Copy order ticket</button>${me?`<a class="btn pri" href="${tmsUrl(me)}" target="_blank" rel="noopener">Open my TMS</a>`:''}<button id="tk-rec">Record as ${side==='S'?'sold':'bought'}</button></div><p class="note" id="tk-msg"></p></div>
+    <div>${me?`<p class="note" style="margin-top:0">Broker: ${esc(me.name)} (no. ${me.no}) · <button class="lnk" id="bkchange">change</button></p>`:`<label>Your broker<select id="tk-bk"><option value="">Choose…</option>${(M.brokers||[]).map(b=>`<option value="${b.no}">${b.no} · ${esc(b.name)}</option>`).join('')}</select></label>`}
+    <div class="risk-box"><b>${x.sig}</b> · ${x.riskL} risk ${x.risk}/100 · fall risk ${x.lossP==null?'–':x.lossP.toFixed(0)+'%'}<br>Stop-loss Rs ${f1(x.stop)} · target Rs ${f1(x.target)}</div>
+    <p class="note">Orders outside today's ±10% limits are rejected. A limit price at or near the last price usually fills during market hours (Monday to Friday, 11:00–15:00).</p></div>`;
+  const upd=()=>{const uu=+$('#tk-u').value||0,pp=+$('#tk-p').value||0,a=uu*pp,f=fees(a);$('#tk-out').innerHTML=`<div><span>${side==='S'?'Sale amount':'Order amount'}</span><b>Rs ${f2(a)}</b></div><div><span>Commission, SEBON fee, DP</span><b>Rs ${f2(f)}</b></div><div class="big"><span>${side==='S'?'You receive (before tax)':'Total to pay'}</span><span>Rs ${f2(side==='S'?a-f:a+f)}</span></div>${side==='S'&&uu>held?`<p class="dn" style="font-size:13px">You hold only ${held} units in this app's records.</p>`:''}`};
+  $('#tk-u').oninput=upd;$('#tk-p').oninput=upd;upd();
+  const tb=$('#tk-bk');if(tb)tb.onchange=()=>{if(tb.value){myBk=+tb.value;store.set('nepse-broker',myBk);renderBroker();openTicket(sym,side,+$('#tk-u').value)}};
+  $('#tk-copy').onclick=async()=>{const t=`${side==='S'?'SELL':'BUY'} ${x.s} ${$('#tk-u').value} @ ${$('#tk-p').value}`;try{await navigator.clipboard.writeText(t);$('#tk-msg').textContent='Copied: '+t}catch(e){$('#tk-msg').textContent='Ticket: '+t}};
+  $('#tk-rec').onclick=()=>{const uu=+$('#tk-u').value,pp=+$('#tk-p').value;if(!(uu>0&&pp>0))return;if(side==='S'&&uu>held){$('#tk-msg').textContent=`You hold ${held} units.`;return}addTx({s:x.s,side,u:uu,px:pp,d:TODAY});renderPF();$('#tk-msg').innerHTML=`Recorded. See <a href="#portfolio">Portfolio</a>.`};
+  if(dlg.open)dlg.close();if(!odlg.open)odlg.showModal();
+}
+$('#o-x').onclick=()=>odlg.close();
+odlg.addEventListener('click',e=>{if(e.target===odlg||e.target.closest('a[href^="#"]'))odlg.close()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-trade]');if(!t)return;e.stopPropagation();const [s,side,u]=t.dataset.trade.split('|');openTicket(s,side,u?+u:0)},true);
 
 /* ---------- cost calculator ---------- */
 const comm=a=>Math.max(10,a*(a<=5e4?0.0036:a<=5e5?0.0033:a<=2e6?0.0031:a<=1e7?0.0027:0.0024));
@@ -614,7 +749,7 @@ function openIPO(k){
     <div><div class="card" style="background:var(--panel)"><small class="note">Verdict</small><div class="verdict ${verdict.c}">${esc(verdict.t)}</div><p class="note" style="margin:4px 0 0">${esc(verdict.w)}</p></div>
     <div class="facts" style="margin-top:12px;grid-template-columns:minmax(0,1fr)"><div><span>Units offered</span><b>${f0(i.units)}</b></div><div><span>Price</span><b>Rs 100 (minimum 10 units, Rs 1,000)</b></div><div><span>Who can apply</span><b>${i.res?esc(i.res):'General public'}</b></div><div><span>Lottery slots</span><b>${f0(lots)}</b></div><div><span>Your chance if 5 lakh apply</span><b>${i.res?'–':(odds(i.units,5e5)*100).toFixed(1)+'%'}</b></div><div><span>Gain if allotted</span><b>about Rs ${f0(gain)}</b></div><div><span>Announced</span><b>${esc(i.ann)}</b></div></div>
     ${same.length?`<h3 style="margin-top:14px">Recent ${esc(sec.toLowerCase())} listings</h3><div class="scroll"><table><thead><tr><th>Symbol</th><th class="n">First day</th><th class="n">Now</th><th class="n">From high</th></tr></thead><tbody>${same.map(l=>`<tr data-s="${esc(l.x.s)}"><td class="sym">${esc(l.x.s)}</td><td class="n">${f1(l.f)}</td><td class="n">${f1(l.now)}</td><td class="n ${cls(l.now-l.pk)}">${pc((l.now/l.pk-1)*100,0)}</td></tr>`).join('')}</tbody></table></div>`:''}
-    ${open||up?`<button class="pri" data-odds="${i.units}" style="margin-top:12px">Work out my odds</button>`:''}</div>`;
+    ${open||up?`<div class="acts" style="margin-top:12px">${open?'<a class="btn pri" href="https://meroshare.cdsc.com.np/" target="_blank" rel="noopener">Apply on MeroShare</a>':''}<button data-odds="${i.units}">Work out my odds</button></div>`:''}</div>`;
   if(!idlg.open)idlg.showModal();
 }
 $('#i-x').onclick=()=>idlg.close();
@@ -629,9 +764,11 @@ function openStock(sym){
   $('#d-s').textContent=`${x.n} · ${x.sec} · day range ${f1(x.dLo)} to ${f1(x.dHi)} · ${f0(x.qty)} shares traded`;
   $('#d-rsi').innerHTML=`<div class="row" style="grid-template-columns:6em minmax(0,1fr) 3em;margin-top:8px"><span>RSI 14</span><div class="bar"><i style="left:0;width:${x.R}%;background:${x.R>70?'var(--dn)':x.R<30?'var(--up)':'var(--blue2)'}"></i></div><b>${x.R.toFixed(0)}</b></div><div class="row" style="grid-template-columns:6em minmax(0,1fr) 3em"><span>52-week range</span><div class="bar"><i style="left:0;width:${x.pos*100}%;background:var(--blue2)"></i></div><b>${(x.pos*100).toFixed(0)}%</b></div><p class="note">Blue: closing price · red dashed: 50-day average · grey: 20-day average · bars: volume.</p>`;
   $('#d-div').innerHTML=x.div.length?`<h3 style="margin-top:8px">Dividend history</h3><div class="scroll"><table><thead><tr><th>Fiscal year</th><th class="n">Bonus %</th><th class="n">Cash %</th><th class="n">Announced</th></tr></thead><tbody>${x.div.map(d=>`<tr><td>${esc(d[0])}</td><td class="n">${d[1]?f2(d[1]):'–'}</td><td class="n">${d[2]?f2(d[2]):'–'}</td><td class="n">${d[3]?dfull(d[3]):'–'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No dividend on record.</p>';
-  $('#d-sig').innerHTML=`<span class="pill ${sigCls(x.sig)}" style="font-size:14px">${x.sig}</span> <span class="pill ${riskCls(x.riskL)}">${x.riskL} risk, ${x.risk}/100</span>${x.lossP==null?'<div class="risk-box">Too little trading history for a fall-risk estimate.</div>':`<div class="risk-box"><b>Risk in plain words.</b> Over the past year, ${esc(x.s)} fell more than 10% within a month <b>${x.lossP.toFixed(0)}% of the time</b> and rose more than 10% <b>${x.gainP.toFixed(0)}% of the time</b>. A bad month (1 in 20) cost about <b>${Math.abs(x.bad).toFixed(0)}%</b>, or Rs ${f0(Math.abs(x.bad)*1000)} on every Rs 1 lakh invested.</div>`}<h3 style="margin-top:12px">Short term ${x.st}/100</h3><ul class="why">${x.why.map(w=>`<li>${esc(w)}</li>`).join('')||'<li>No strong trend signal</li>'}<li>Stop-loss Rs ${f1(x.stop)}, target Rs ${f1(x.target)} (2 and 3 average daily moves)</li></ul><h3 style="margin-top:10px">Long term ${x.lt}/100</h3><ul class="why">${x.lwhy.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`;
+  const held=positions().P[x.s]?.u||0,wt=watch.includes(x.s);
+  $('#d-sig').innerHTML=`<div class="acts"><button class="pri" data-trade="${esc(x.s)}|B">Buy</button>${held?`<button data-trade="${esc(x.s)}|S|${held}">Sell ${held}</button>`:''}<button id="d-watch">${wt?'Watching ✓':'Watch'}</button></div><span class="pill ${sigCls(x.sig)}" style="font-size:14px">${x.sig}</span> <span class="pill ${riskCls(x.riskL)}">${x.riskL} risk, ${x.risk}/100</span>${x.lossP==null?'<div class="risk-box">Too little trading history for a fall-risk estimate.</div>':`<div class="risk-box"><b>Risk in plain words.</b> Over the past year, ${esc(x.s)} fell more than 10% within a month <b>${x.lossP.toFixed(0)}% of the time</b> and rose more than 10% <b>${x.gainP.toFixed(0)}% of the time</b>. A bad month (1 in 20) cost about <b>${Math.abs(x.bad).toFixed(0)}%</b>, or Rs ${f0(Math.abs(x.bad)*1000)} on every Rs 1 lakh invested.</div>`}<h3 style="margin-top:12px">Short term ${x.st}/100</h3><ul class="why">${x.why.map(w=>`<li>${esc(w)}</li>`).join('')||'<li>No strong trend signal</li>'}<li>Stop-loss Rs ${f1(x.stop)}, target Rs ${f1(x.target)} (2 and 3 average daily moves)</li></ul><h3 style="margin-top:10px">Long term ${x.lt}/100</h3><ul class="why">${x.lwhy.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`;
   $('#d-f').innerHTML=[['EPS',x.eps==null?'–':f2(x.eps)],['Book value',x.bv==null?'–':f1(x.bv)],['P/E',x.pe?x.pe.toFixed(1):x.eps==null?'–':'loss'],['Sector P/E',x.secPE.toFixed(1)],['P/B',nf(x.pb,2)],['Cash yield',x.dy.toFixed(2)+'%'],['Beta',nf(x.beta,2)],['Volatility',nf(x.vol,0,'%')],['Fall risk',x.lossP==null?'–':x.lossP.toFixed(0)+'%'],['Max drawdown',x.dd.toFixed(0)+'%'],['Avg turnover',rs(x.avgTo)],['High (period)',f1(x.hi)],['Low (period)',f1(x.lo)],['1-week',x.w1==null?'–':pc(x.w1,1)],['3-month',x.m3==null?'–':pc(x.m3,1)],['Market cap',rs(x.mcap)],['Report',esc(x.per)||'–']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
   $('#d-about').innerHTML=aboutHTML(x);
+  $('#d-watch').onclick=()=>{watch=watch.includes(x.s)?watch.filter(s=>s!==x.s):[...watch,x.s];store.set('nepse-watch',watch);$('#d-watch').textContent=watch.includes(x.s)?'Watching ✓':'Watch';renderWatch()};
   if(!dlg.open)dlg.showModal();drawStock();
 }
 function drawStock(){if(!cur||!dlg.open)return;const c=cur.cc,L=c.length,k=Math.max(0,L-120),dts=DATES.slice(N-L);const m=n=>c.map((_,i)=>i<n-1?null:mean(c.slice(i-n+1,i+1))).slice(k);lineChart($('#d-svg'),[{v:c.slice(k),c:'var(--blue2)',w:2},{v:m(50),c:'var(--red)',dash:1},{v:m(20),c:'var(--mute)'}],dts.slice(k),{vol:cur.v.slice(cur.first).slice(k),area:'var(--blue2)'})}
@@ -641,8 +778,8 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 document.addEventListener('click',e=>{const sc=e.target.closest('[data-sec]');if(sc){$('#fsec').value=sc.dataset.sec;renderScreener();return}const t=e.target.closest('[data-s]');if(t&&!e.target.closest('[data-rm]'))openStock(t.dataset.s)});
 
 /* ---------- routing, clock ---------- */
-const VIEWS=['overview','screener','ideas','ipo','portfolio','tools'];
-function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'overview';VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='overview')requestAnimationFrame(drawIdx)}
+const VIEWS=['overview','screener','ideas','ipo','portfolio','broker','tools'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'overview';VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='overview')requestAnimationFrame(drawIdx);if(v==='portfolio')requestAnimationFrame(drawPF)}
 addEventListener('hashchange',route);
 const npt=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kathmandu'}));
 const isOpen=()=>{const n=npt(),d=n.getDay(),m=n.getHours()*60+n.getMinutes();return d>=1&&d<=5&&m>=660&&m<900};
@@ -653,7 +790,7 @@ tick();setInterval(tick,30000);
 function renderAll(){build();$('#fsec').innerHTML='<option value="">All sectors</option>'+[...new Set(S.map(x=>x.sec))].sort().map(s=>`<option>${esc(s)}</option>`).join('');$('#syms').innerHTML=S.map(x=>`<option value="${esc(x.s)}">${esc(x.n)}</option>`).join('');
   const at=M.asOf?new Date(M.asOf):null;
   $('#src').innerHTML=`<span class="pill ${SRC==='live'?'p-b':'p-w'}">${SRC==='live'?'Live feed':'Saved snapshot'}</span> NEPSE data as of ${at?at.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+', '+at.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+' Nepal time':'–'}${SRC==='live'?'':'. This viewer blocks outside connections, so the page shows the last saved copy of the official data; open the self-hosted version for live updates.'}`;
-  renderOverview();renderScreener();renderIdeas();renderPlan();renderIPO();renderPF();calc();
+  renderOverview();renderScreener();renderIdeas();renderPlan();renderIPO();renderPF();renderBroker();calc();
 }
 async function load(first){
   const kb=n=>(n/1048576).toFixed(1)+' MB';

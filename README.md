@@ -25,3 +25,8 @@ The NEPSE index history is rebuilt from the market-cap-weighted prices of all li
 ## Disclaimer
 
 Scores and signals are rule-based screens on public data, not investment advice. Read company filings before you trade.
+
+## Broker and portfolio
+
+- **Broker & trade:** pick your broker from the directory of all active NEPSE brokers. Every Buy and Sell button then opens an order ticket (units, limit price, fees, today's price limits) and a link to your broker's official TMS login. The app never asks for or stores TMS or MeroShare passwords; NEPSE's TMS has no public API for outside apps to place orders.
+- **Portfolio:** buy, sell, IPO/right and bonus transactions; WACC including commission, SEBON fee and DP charge; realised and unrealised P&L; "net if sold today" after fees and capital gains tax (7.5% under a year, 5% after); dividend income; value history against the NEPSE index; stop-loss and concentration alerts; watchlist; MeroShare import; backup and restore. All of it stays in your browser.

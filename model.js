@@ -105,6 +105,7 @@
       const sym = names[(x.company || '').toLowerCase()] || '';
       return { sym, about: sym ? (about[sym] || '') : '', co: x.company, units: num(x.units), range: x.date_range, open: r && r.open, close: r && r.close, ann: x.announcement_date, res: x.reserved_for || (x.is_reserved_share ? 'Reserved' : ''), url: /^https:\/\/(www\.)?merolagani\.com\//.test(x.url || '') ? x.url : '', type: /right share/.test(t) ? 'Right share' : /\bfpo\b/.test(t) ? 'FPO' : /mutual fund|scheme/.test(t) ? 'Mutual fund' : 'IPO' };
     }).filter((x, i, a) => a.findIndex(y => y.co === x.co && y.range === x.range) === i);
+    const brokers = (raw.brokers || []).filter(b => b.activeStatus === 'A' && /^tms\d+\.nepsetms\.com\.np$/.test(b.tmsLink || '')).map(b => ({ no: b.memberCode, name: b.memberName, tms: b.tmsLink, ph: b.phone || '', dist: (b.districts || []).slice(0, 12), rate: b.rating ? b.rating.averageRating : null, nr: b.rating ? b.rating.totalRatings : 0, xfer: b.rating ? b.rating.averageShareTransferDays : null, to30: b.thirtyDaysTurnover || 0, dealer: b.isDealer === 'Y' })).sort((a, b) => a.no - b.no);
     const sm = {}; (raw.summary || []).forEach(x => sm[x.detail] = x.value);
     return {
       asOf: (raw.prices.find(p => p.last_updated) || {}).last_updated || '',
@@ -112,7 +113,7 @@
       indices: raw.indices.map(x => ({ name: x.index, close: x.close, chg: x.change, pct: x.perChange, hi52: x.fiftyTwoWeekHigh, lo52: x.fiftyTwoWeekLow, prev: x.previousClose })),
       sum: { turnover: sm['Total Turnover Rs:'] || 0, shares: sm['Total Traded Shares'] || 0, trades: sm['Total Transactions'] || 0, scrips: sm['Total Scrips Traded'] || 0, mcap: sm['Total Market Capitalization Rs:'] || 0 },
       turnover: (raw.turnover || []).map(x => [x.businessDate, x.totalTurnover]).sort((a, b) => a[0].localeCompare(b[0])),
-      dates, idx, stocks, ipos
+      dates, idx, stocks, ipos, brokers
     };
   }
 
@@ -128,9 +129,9 @@
     };
     const man = await get('ltp/manifest.json');
     const months = man.availableMonths.slice(-13);
-    const [prices, indices, summary, status, turnover, sectors, fin, div, ipoUp, ipoOld, profiles, secs, disc, ...shards] = await Promise.all([
-      get('nepse_data.json'), get('market/indices.json'), get('market/summary.json'), get('market/status.json'), get('market/history.json'), get('other/sector_codes.json'), get('company/financials.json'), get('dividend/history.json'), get('ipo/upcoming.json'), get('ipo/old.json'), get('company/profiles.json'), get('other/securities.json'), get('notify/disclosures.json'), ...months.map(m => get('ltp/monthly/' + m + '.json'))]);
-    return normalize({ prices, indices, summary, status, turnover, sectors, fin, div, ipoUp, ipoOld, profiles, secs, disc, shards });
+    const [prices, indices, summary, status, turnover, sectors, fin, div, ipoUp, ipoOld, profiles, secs, disc, brokers, ...shards] = await Promise.all([
+      get('nepse_data.json'), get('market/indices.json'), get('market/summary.json'), get('market/status.json'), get('market/history.json'), get('other/sector_codes.json'), get('company/financials.json'), get('dividend/history.json'), get('ipo/upcoming.json'), get('ipo/old.json'), get('company/profiles.json'), get('other/securities.json'), get('notify/disclosures.json'), get('other/brokers.json'), ...months.map(m => get('ltp/monthly/' + m + '.json'))]);
+    return normalize({ prices, indices, summary, status, turnover, sectors, fin, div, ipoUp, ipoOld, profiles, secs, disc, brokers, shards });
   }
 
   const api = { normalize, loadLive, parseRange, FEED };
