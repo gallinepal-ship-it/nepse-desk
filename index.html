@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NEPSE trading desk</title>
-<meta name="claude:search" content="A trading and research desk for the Nepal Stock Exchange (NEPSE) on real exchange data: index chart, market map by sector, market risk gauge, screener of every listed stock with risk scores and short- and long-term signals, IPO calendar, portfolio risk and a brokerage cost calculator. Looks like a clean financial terminal with a deep blue header. Also called a stock dashboard, market screener or investment tracker.">
+<meta name="claude:search" content="A trading and research desk for the Nepal Stock Exchange (NEPSE) on real exchange data: index chart, market map by sector, market risk gauge, screener of every listed stock with fall-risk percentages and short- and long-term signals, a smart investment planner, an IPO calendar with allotment odds and post-listing returns, portfolio risk and a brokerage cost calculator. Looks like a clean financial terminal with a deep blue header. Also called a stock dashboard, market screener or investment tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -108,6 +108,14 @@ dialog::backdrop{background:#0008}
 .out{font-size:14px}
 .out div{display:flex;justify-content:space-between;border-bottom:1px solid var(--rule);padding:6px 0}
 .out .big{font:700 22px "Inter Tight",sans-serif;border:0;padding-top:10px}
+
+.pl-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:12px 0}
+.risk-box{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+.risk-box b{white-space:nowrap}
+.smart{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:6px 14px;margin-top:8px;font-size:13px}
+.smart div{background:var(--bg);border-radius:8px;padding:6px 10px}
+.smart small{display:block;color:var(--mute)}
+.lnk{background:none;border:0;color:var(--blue2);padding:0;min-height:0;text-decoration:underline;cursor:pointer;font-size:13px}
 footer{color:var(--mute);font-size:13px;border-top:1px solid var(--rule)}
 .srcbar{padding-block:10px 0;font-size:13px;color:var(--mute)}
 main .band.view{padding-top:14px}
@@ -156,7 +164,7 @@ a{color:var(--blue2)}
 
 <section class="view band" id="v-screener"><div class="wrap">
   <h1 id="scrhead">Screener</h1>
-  <p class="note">Every listed equity, scored for risk and for short- and long-term opportunity. Sort by any column; click a row for the full analysis.</p>
+  <p class="note">Every listed equity, scored for risk and for short- and long-term opportunity. <b>Fall risk</b> is how often the stock dropped more than 10% within a month over the past year. <b>Risk</b> (0–100) also weighs volatility, beta, drawdown, profits and liquidity. Sort by any column; click a row for the full analysis.</p>
   <div class="filters" style="margin-top:14px">
     <label>Search<input id="q" placeholder="Symbol or name" autocomplete="off"></label>
     <label>Sector<select id="fsec"><option value="">All sectors</option></select></label>
@@ -170,7 +178,14 @@ a{color:var(--blue2)}
 <section class="view band" id="v-ideas"><div class="wrap">
   <h1 id="ideahead">Where to invest</h1>
   <p class="note">Ranked by the desk's models on today's data, among stocks trading at least Rs 50 lakh a day on average. This is a screen, not advice: read the company's filings before you trade.</p>
-  <div class="grid2" style="margin-top:16px">
+  <div class="card" style="margin-top:16px"><h3>Smart investment planner</h3>
+    <p class="note" style="margin-top:0">Say how much, for how long and how much risk you can take. The planner picks well-scored, easy-to-sell stocks from different sectors, keeps some cash when the market is risky, sizes each position in whole lots of 10 shares and sets a stop-loss.</p>
+    <div class="filters"><label>Amount to invest (Rs)<input id="pl-amt" type="number" min="5000" step="5000" value="100000"></label>
+      <label>How long<select id="pl-h"><option value="lt">1 year or more</option><option value="st">1 to 3 months</option></select></label>
+      <label>Risk you can take<select id="pl-r"><option value="c">Careful: protect my money</option><option value="b" selected>Balanced</option><option value="a">Bold: chase growth</option></select></label></div>
+    <div id="plan"></div>
+  </div>
+  <div class="grid2" style="margin-top:18px">
     <div class="card"><h3>Short term, 2 to 6 weeks</h3><p class="note">Price above its 20- and 50-day averages, RSI with room to run, volume confirming. Stop-loss and target come from recent volatility.</p><div id="short"></div></div>
     <div class="card"><h3>Long term, 1 year and more</h3><p class="note">Profitable on the latest report, price below Graham fair value, P/E sensible for its sector, a cash dividend record, lower volatility.</p><div id="long"></div></div>
   </div>
@@ -182,13 +197,21 @@ a{color:var(--blue2)}
 
 <section class="view band" id="v-ipo"><div class="wrap">
   <h1 id="ipohead">IPOs and public issues</h1>
-  <p class="note">From exchange announcements via Merolagani. Dates converted from Bikram Sambat.</p>
-  <div class="grid2" style="margin-top:16px">
+  <p class="note">Issues from exchange announcements via Merolagani, dates converted from Bikram Sambat. Listing results are measured from NEPSE trading data.</p>
+  <div class="kpis" id="ipokpis"></div>
+  <div class="grid2">
     <div class="card"><h3>Open and upcoming</h3><div id="ipoopen"></div></div>
-    <div class="card"><h3>How to apply</h3>
-      <ol class="why"><li>Open a demat account and a MeroShare login with your depository participant (DP).</li><li>Link a bank account that supports C-ASBA.</li><li>In MeroShare, go to My ASBA, choose the issue and apply for the minimum 10 units (Rs 1,000 at Rs 100 par). Applying for more does not raise your odds in the retail lottery.</li><li>Issues reserved for local residents or Nepalis working abroad accept only those applicants.</li><li>Check the allotment result in MeroShare a few days after the issue closes. Shares usually list on NEPSE within a few weeks.</li></ol>
-      <h3 style="margin-top:14px">How recent IPOs went</h3><div id="ipostats" class="note"></div>
+    <div class="card"><h3>Your chance of getting shares</h3>
+      <p class="note" style="margin-top:0">Each lucky applicant gets 10 units by lottery, so your chance is (units ÷ 10) ÷ applicants. Applicant counts are reported in the news when an issue closes; enter one, or compare the scenarios.</p>
+      <div class="calc"><label>Units offered<input id="o-u" type="number" min="10" step="10"></label><label>Applicants<input id="o-a" type="number" min="1" placeholder="e.g. 500000"></label><label>Demat accounts in your family<input id="o-k" type="number" min="1" max="20" value="1"></label></div>
+      <div id="odds" class="out" style="margin-top:10px"></div>
+      <p class="note">For scale: the Reliance Spinning Mills IPO in December 2025 drew 583,896 applicants for 3,504,800 units (<a href="https://ekantipur.com/business/2025/12/26/en/reliances-ipo-receives-33-times-more-applications-30-53.html">Kantipur</a>).</p>
+      <h3 style="margin-top:14px">How to apply</h3>
+      <ol class="why"><li>Open a demat account and a MeroShare login with your depository participant (DP), and link a bank account that supports C-ASBA.</li><li>In MeroShare, open My ASBA, choose the issue and apply for 10 units. Applying for more does not raise your lottery odds.</li><li>Issues reserved for local residents or Nepalis working abroad accept only those applicants.</li><li>The money is only blocked; if you are not allotted, it is released. Check results in MeroShare after the issue closes.</li></ol>
     </div>
+  </div>
+  <div class="card" style="margin-top:18px"><h3 id="lsthead">How IPOs did after listing</h3><p class="note" style="margin-top:0">Every company that started trading in the past year. Allottees paid Rs 100 a share. Click a row for the full chart.</p>
+    <div class="scroll"><table id="lsttbl"><thead><tr><th>Symbol</th><th>Sector</th><th class="n">Listed</th><th class="n">First-day close</th><th class="n">30-day high</th><th class="n">Now</th><th class="n">Allottee gain</th><th class="n">From 30-day high</th></tr></thead><tbody></tbody></table></div>
   </div>
   <div class="card" style="margin-top:18px"><h3>Recently closed</h3><div id="ipoclosed"></div></div>
 </div></section>
@@ -277,12 +300,14 @@ function build(){
     let beta=null;if(L>60){const k=Math.min(120,r.length),rr=r.slice(-k),mr=mret.slice(-k),mm=mean(mr),sm=mean(rr);let cv=0,vm=0;for(let i=0;i<k;i++){cv+=(rr[i]-sm)*(mr[i]-mm);vm+=(mr[i]-mm)**2}beta=vm?cv/vm:null}
     let peak=0,dd=0;for(const x of c){peak=Math.max(peak,x);dd=Math.min(dd,x/peak-1)}
     const hi=Math.max(...c),lo=Math.min(...c),pos=hi>lo?(p-lo)/(hi-lo):0.5;
+    const w21=[];for(let i=21;i<L;i++)w21.push(c[i]/c[i-21]-1);const ws=[...w21].sort((a,b)=>a-b);
+    const lossP=w21.length>=40?w21.filter(x=>x<-0.1).length/w21.length*100:null,gainP=w21.length>=40?w21.filter(x=>x>0.1).length/w21.length*100:null,bad=w21.length>=40?ws[Math.floor(ws.length*0.05)]*100:null;
     const avgTo=mean(v.slice(-21,-1).map((x,i)=>x*c.slice(-21,-1)[i]));
     const avgV=mean(v.slice(-21,-1)),vr=avgV?b.vol/avgV:1;
     const eps=b.eps,bv=b.bv,pe=eps>0?p/eps:null,pb=bv>0?p/bv:null,graham=eps>0&&bv>0?Math.sqrt(22.5*eps*bv):null;
     const cash=b.div.length?b.div[0][2]:0,bonus=b.div.length?b.div[0][1]:0,dy=cash/p*100;
     const divYears=b.div.filter(d=>d[2]>0||d[1]>0).length;
-    return{...b,qty:b.vol,dHi:b.hi,dLo:b.lo,p,chg,w1:ret(5),m1:ret(21),m3:ret(63),y1:L>=N-5?(p/c[0]-1)*100:null,vol,beta,dd:dd*100,hi,lo,pos,m20:ma(c,20),m50:L>=50?ma(c,50):null,m200:L>=200?ma(c,200):null,R:rsi(c),vr,avgTo,pe,pb,graham,dy,cash,bonus,divYears,atr:sd(r.slice(-20))*p,newL:L<60,liq:avgTo>=5e6,cc:c};
+    return{...b,qty:b.vol,dHi:b.hi,dLo:b.lo,p,chg,w1:ret(5),m1:ret(21),m3:ret(63),y1:L>=N-5?(p/c[0]-1)*100:null,vol,beta,dd:dd*100,hi,lo,pos,m20:ma(c,20),m50:L>=50?ma(c,50):null,m200:L>=200?ma(c,200):null,R:rsi(c),vr,avgTo,pe,pb,graham,dy,lossP,gainP,bad,cash,bonus,divYears,atr:sd(r.slice(-20))*p,newL:L<60,liq:avgTo>=5e6,cc:c};
   });
   const secPE={};new Set(S.map(x=>x.sec)).forEach(s=>secPE[s]=median(S.filter(x=>x.sec===s&&x.pe&&x.pe<200).map(x=>x.pe))||25);
   const vols=S.filter(x=>x.vol!=null).map(x=>x.vol).sort((a,b)=>a-b);
@@ -303,8 +328,8 @@ function build(){
     const lw=[];let lt=50;
     if(x.eps==null){lt-=15;lw.push('No financial report on file')}
     else if(x.eps<=0){lt-=30;lw.push('Loss-making on the latest report ('+x.per+')')}
-    else{const rel=x.pe/x.secPE;lt+=rel<0.8?14:rel<1.1?6:rel>1.6?-14:-4;lw.push('P/E '+x.pe.toFixed(1)+' vs sector median '+x.secPE.toFixed(1))}
-    if(x.graham){const disc=(x.graham/x.p-1)*100;lt+=Math.max(-14,Math.min(16,disc/3));lw.push('Graham value Rs '+f0(x.graham)+' ('+(disc>=0?disc.toFixed(0)+'% above price':(-disc).toFixed(0)+'% below price')+')')}
+    else{const rel=x.pe/x.secPE;if(rel<0.25){x.oddPE=1;lw.push('P/E '+x.pe.toFixed(1)+' is unusually low vs sector median '+x.secPE.toFixed(1)+': likely a one-off gain, so not counted as cheap')}else{lt+=rel<0.8?14:rel<1.1?6:rel>1.6?-14:-4;lw.push('P/E '+x.pe.toFixed(1)+' vs sector median '+x.secPE.toFixed(1))}}
+    if(x.graham&&!x.oddPE){const disc=(x.graham/x.p-1)*100;lt+=Math.max(-14,Math.min(16,disc/3));lw.push('Graham value Rs '+f0(x.graham)+' ('+(disc>=0?disc.toFixed(0)+'% above price':(-disc).toFixed(0)+'% below price')+')')}
     if(x.dy>=4){lt+=10;lw.push('Cash dividend yield '+x.dy.toFixed(1)+'%')}else if(x.dy>=2){lt+=5;lw.push('Cash dividend yield '+x.dy.toFixed(1)+'%')}
     if(x.divYears>=4){lt+=5;lw.push('Paid dividends in '+x.divYears+' of the last 5 years')}
     if(x.m200!=null){if(x.p>x.m200){lt+=6;lw.push('Above its 200-day average')}else{lt-=4;lw.push('Below its 200-day average')}}
@@ -369,7 +394,7 @@ function renderOverview(){
 }
 
 /* ---------- screener ---------- */
-const cols=[['s','Symbol'],['p','LTP',1],['chg','Day',1],['m1','1M',1],['y1','1Y',1],['pe','P/E',1],['pb','P/B',1],['dy','Div %',1],['R','RSI',1],['vol','Vol %',1],['beta','Beta',1],['risk','Risk',1],['st','Short',1],['lt','Long',1],['sig','Signal']];
+const cols=[['s','Symbol'],['p','LTP',1],['chg','Day',1],['m1','1M',1],['y1','1Y',1],['pe','P/E',1],['pb','P/B',1],['dy','Div %',1],['R','RSI',1],['lossP','Fall risk',1],['beta','Beta',1],['risk','Risk',1],['st','Short',1],['lt','Long',1],['sig','Signal']];
 let sortK='lt',sortD=-1;
 const sigCls=s=>s==='Buy'||s==='Accumulate'?'p-b':s==='Hold'?'p-h':'p-s';
 const riskCls=s=>s==='Low'?'p-b':s==='Moderate'?'p-h':s==='High'?'p-w':'p-s';
@@ -380,7 +405,7 @@ function renderScreener(){
   const rows=S.filter(x=>(!q||x.s.toLowerCase().includes(q)||x.n.toLowerCase().includes(q))&&(!fs||x.sec===fs)&&(!fr||x.riskL===fr)&&(!fg||x.sig===fg)&&(!fl||x.liq))
    .sort((a,b)=>{const A=a[sortK],B=b[sortK];if(A==null)return 1;if(B==null)return -1;return(typeof A==='string'?A.localeCompare(B):A-B)*sortD});
   $('#scrhead').textContent=`Screener: ${S.filter(x=>x.sig==='Buy').length} buys, ${S.filter(x=>x.sig==='Avoid').length} to avoid among ${S.length} stocks`;
-  $('#tbl tbody').innerHTML=rows.length?rows.map(x=>`<tr data-s="${esc(x.s)}"><td><span class="sym">${esc(x.s)}</span><div class="note" style="font-size:12px">${esc(x.sec)}</div></td><td class="n">${f1(x.p)}</td><td class="n ${cls(x.chg)}">${pc(x.chg)}</td><td class="n ${cls(x.m1)}">${x.m1==null?'–':pc(x.m1,1)}</td><td class="n ${cls(x.y1)}">${x.y1==null?'–':pc(x.y1,0)}</td><td class="n">${x.pe?x.pe.toFixed(1):x.eps==null?'–':'loss'}</td><td class="n">${nf(x.pb,2)}</td><td class="n">${x.dy?x.dy.toFixed(1):'–'}</td><td class="n">${x.R.toFixed(0)}</td><td class="n">${nf(x.vol,0)}</td><td class="n">${nf(x.beta,2)}</td><td class="n"><span class="pill ${riskCls(x.riskL)}">${x.risk}</span></td><td class="n">${x.st}</td><td class="n">${x.lt}</td><td><span class="pill ${sigCls(x.sig)}">${x.sig}</span></td></tr>`).join(''):`<tr><td colspan="15" class="note" style="padding:24px">No stock matches these filters.</td></tr>`;
+  $('#tbl tbody').innerHTML=rows.length?rows.map(x=>`<tr data-s="${esc(x.s)}"><td><span class="sym">${esc(x.s)}</span><div class="note" style="font-size:12px">${esc(x.sec)}</div></td><td class="n">${f1(x.p)}</td><td class="n ${cls(x.chg)}">${pc(x.chg)}</td><td class="n ${cls(x.m1)}">${x.m1==null?'–':pc(x.m1,1)}</td><td class="n ${cls(x.y1)}">${x.y1==null?'–':pc(x.y1,0)}</td><td class="n">${x.pe?x.pe.toFixed(1):x.eps==null?'–':'loss'}</td><td class="n">${nf(x.pb,2)}</td><td class="n">${x.dy?x.dy.toFixed(1):'–'}</td><td class="n">${x.R.toFixed(0)}</td><td class="n ${x.lossP>=30?'dn':x.lossP>=15?'wn':''}" title="Share of 1-month periods in the past year with a fall of more than 10%">${x.lossP==null?'–':x.lossP.toFixed(0)+'%'}</td><td class="n">${nf(x.beta,2)}</td><td class="n"><span class="pill ${riskCls(x.riskL)}">${x.risk}</span></td><td class="n">${x.st}</td><td class="n">${x.lt}</td><td><span class="pill ${sigCls(x.sig)}">${x.sig}</span></td></tr>`).join(''):`<tr><td colspan="15" class="note" style="padding:24px">No stock matches these filters.</td></tr>`;
 }
 ['#q','#fsec','#frisk','#fsig','#fliq'].forEach(id=>$(id).addEventListener('input',renderScreener));
 $('#tbl thead').onclick=e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;sortD=sortK===k?-sortD:(k==='s'||k==='sig'?1:-1);sortK=k;renderScreener()};
@@ -406,20 +431,70 @@ function renderIdeas(){
   $('#ideahead').textContent=`Where to invest: ${l[0]?esc(l[0].s)+' tops the long-term list':''}${s[0]?', '+s[0].s+' the short-term list':''}`;
 }
 
+/* ---------- smart planner ---------- */
+let lastPlan=[];
+function renderPlan(){
+  const amt=+$('#pl-amt').value||0,h=$('#pl-h').value,r=$('#pl-r').value;
+  if(amt<5000){$('#plan').innerHTML='<p class="note">Enter at least Rs 5,000.</p>';return}
+  const okRisk={c:x=>(x.riskL==='Low'||x.riskL==='Moderate')&&x.lossP<=20,b:x=>x.riskL!=='Very high'&&x.lossP<=35,a:()=>true}[r];
+  const sc=x=>h==='st'?x.st:x.lt;
+  const pool=S.filter(x=>x.liq&&!x.newL&&x.lossP!=null&&okRisk(x)&&(h==='st'||x.eps>0)&&(h==='lt'||x.R<75)&&sc(x)>=(r==='a'?50:55)).sort((a,b)=>sc(b)-sc(a));
+  const maxN={c:6,b:5,a:4}[r],perSec=r==='c'?1:2,pick=[],cnt={};
+  let eq=(mktRisk>=60?60:mktRisk>=35?75:90)+({c:-15,b:0,a:10}[r]);eq=Math.max(40,Math.min(100,eq));
+  const inv=amt*eq/100;
+  for(const x of pool){if(pick.length>=maxN)break;if((cnt[x.sec]||0)>=perSec)continue;if(inv/maxN<x.p*10)continue;pick.push(x);cnt[x.sec]=(cnt[x.sec]||0)+1}
+  if(!pick.length){$('#plan').innerHTML=`<p class="note">No stock meets these settings today${amt<50000?', or the amount is too small to buy 10 shares of the candidates':''}. Try a larger amount or a different risk level, or keep the money in a fixed deposit for now.</p>`;lastPlan=[];return}
+  const iw=pick.map(x=>r==='c'?1/x.vol:1),tw=iw.reduce((a,b)=>a+b,0);
+  let rows=pick.map((x,i)=>{const alloc=inv*iw[i]/tw,units=Math.floor(alloc/x.p/10)*10,amount=units*x.p;return{x,units,amount,fee:units?comm(amount)+amount*0.00015+25:0}}).filter(o=>o.units>=10);
+  const spent=rows.reduce((a,o)=>a+o.amount+o.fee,0),cash=amt-spent,V=rows.reduce((a,o)=>a+o.amount,0);
+  const k=Math.min(...rows.map(o=>o.x.cc.length))-1,pr=[];for(let t=21;t<=k;t++){pr.push(rows.reduce((a,o)=>{const c=o.x.cc,L=c.length;return a+o.amount/V*(c[L-1-k+t]/c[L-1-k+t-21]-1)},0))}
+  const ps=[...pr].sort((a,b)=>a-b),pLoss=pr.filter(v=>v<-0.1).length/pr.length*100,pBad=ps[Math.floor(ps.length*0.05)]*100;
+  lastPlan=rows;
+  $('#plan').innerHTML=`<div class="pl-sum">${[['Invest in shares',rs(spent),rows.length+' stocks, fees included'],['Keep as cash',rs(cash),(cash/amt*100).toFixed(0)+'% · market risk '+mktRisk],['Chance of a 10% fall in a month',pLoss.toFixed(0)+'%','for this mix, past year'],['A bad month (1 in 20)',pc(pBad,0),rs(V*pBad/100)+' on the shares']].map(([a,b,c])=>`<div class="kpi"><small>${a}</small><b>${b}</b> <i>${c}</i></div>`).join('')}</div>
+  <div class="scroll"><table><thead><tr><th>Buy</th><th>Why</th><th class="n">Price</th><th class="n">Units</th><th class="n">Amount</th><th class="n">Stop-loss</th><th class="n">Fall risk</th></tr></thead><tbody>${rows.map(o=>`<tr data-s="${esc(o.x.s)}"><td><span class="sym">${esc(o.x.s)}</span><div class="note" style="font-size:12px">${esc(o.x.sec)}</div></td><td style="white-space:normal;min-width:14em;font-size:13px">${esc((h==='st'?o.x.why:o.x.lwhy)[0]||'')}</td><td class="n">${f1(o.x.p)}</td><td class="n">${o.units}</td><td class="n">${f0(o.amount)}</td><td class="n dn">${f1(h==='st'?o.x.stop:o.x.p*0.85)}</td><td class="n">${o.x.lossP.toFixed(0)}%</td></tr>`).join('')}</tbody></table></div>
+  <div class="seg" style="margin-top:10px;align-items:center"><button class="pri" id="pl-add">Add this plan to my portfolio</button><span class="note" id="pl-msg">${h==='st'?'Sell any stock that closes below its stop-loss; take profits near the target in its detail view.':'Stop-loss set 15% below today\'s price for long-term holdings. Review the plan once a month and buy in two or three steps rather than all at once.'}</span></div>`;
+}
+['#pl-amt','#pl-h','#pl-r'].forEach(id=>$(id).addEventListener('input',renderPlan));
+document.addEventListener('click',e=>{if(e.target.id!=='pl-add'||!lastPlan.length)return;lastPlan.forEach(o=>pf.push([o.x.s,o.units,o.x.p]));store.set('nepse-pf-real',pf);renderPF();$('#pl-msg').innerHTML='Added. See <a href="#portfolio">Portfolio &amp; risk</a>.'});
+
 /* ---------- IPOs ---------- */
+const nmz=t=>String(t||'').toLowerCase().replace(/limited|ltd\.?|company|\(.*?\)|[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+const secGuess=co=>/hydro|power|energy|urja|solar|khola/i.test(co)?'Hydropower':/life insurance/i.test(co)?'Life insurance':/insurance/i.test(co)?'Non-life insurance':/laghubitta|microfinance/i.test(co)?'Microfinance':/bikas|development bank/i.test(co)?'Development banks':/finance/i.test(co)?'Finance':/bank/i.test(co)?'Commercial banks':/hotel|resort|tourism/i.test(co)?'Hotels & tourism':/capital|fund|investment/i.test(co)?'Investment':'Manufacturing';
+let LST=[],byName={};
+const odds=(units,app)=>Math.min(1,Math.floor(units/10)/app);
+function lstStats(sec){const xs=sec?LST.filter(l=>l.x.sec===sec):LST;const use=xs.length>=3?xs:LST;return{n:use.length,own:use!==LST,f:median(use.map(l=>l.f)),now:median(use.map(l=>l.now)),dd:median(use.map(l=>(l.now/l.pk-1)*100))}}
 function ipoCard(i){
   const o=i.open&&pd(i.open),c=i.close&&pd(i.close),open=o&&o<=today&&c>=today,up=o&&o>today,dl=Math.round(((up?o:c)-today)/864e5);
   const st=open?'<span class="pill p-b">Open now</span>':up?'<span class="pill p-w">Upcoming</span>':'<span class="pill p-h">Closed</span>';
-  return`<div class="ipo"><div><b>${esc(i.co)}</b> ${st}${i.res?` <span class="pill p-h">${esc(i.res)} only</span>`:''}<p>${esc(i.type)} · ${f0(i.units)} units · ${esc(i.range)}${o?' ('+dfull(i.open)+' to '+dfull(i.close)+')':''}</p><p>Announced ${esc(i.ann)}${i.url?` · <a href="${esc(i.url)}">Announcement</a>`:''}${!i.res&&i.units?' · roughly '+f0(i.units*0.7/10)+' retail allotments of 10 units':''}</p></div><div>${open||up?`<div class="days">${dl}d</div><div class="note" style="text-align:right">${open?(dl===0?'closes today':'left'):'to open'}</div>`:''}</div></div>`;
+  let extra='';
+  if(open||up){const sec=secGuess(i.co),ls=lstStats(sec),lots=Math.floor(i.units/10),p5=odds(i.units,5e5)*100,gain=10*(ls.f-100);
+    extra=`<div class="smart"><div><small>Lottery slots of 10 units</small><b>${f0(lots)}</b></div><div><small>Your chance</small>${i.res?'<b>Depends on eligible applicants</b>; usually far fewer than public issues':`<b>${p5<1?p5.toFixed(2):p5.toFixed(1)}%</b> if 5 lakh apply`}</div><div><small>Recent ${ls.own?sec.toLowerCase():''} IPOs, first-day close</small><b>Rs ${f0(ls.f)}</b> (${(ls.f/100).toFixed(1)}× issue price)</div><div><small>Risk for applicants</small><b class="up">Low</b>: pay Rs 1,000, released if not allotted</div><div><small>Gain if allotted</small><b>about Rs ${f0(gain)}</b> on 10 units at a typical first-day close${i.res?'':`; about Rs ${f0(gain*p5/100)} per application on average`}</div><div><small>Risk of buying after listing</small><b class="dn">High</b>: recent listings are ${Math.abs(ls.dd).toFixed(0)}% below their 30-day high</div></div><button class="lnk" data-odds="${i.units}" style="margin-top:6px">Check my odds</button>`}
+  const lk=byName[nmz(i.co)];
+  if(!open&&!up&&lk)extra=`<p>Listed as <button class="lnk" data-s="${esc(lk.x.s)}">${esc(lk.x.s)}</button> on ${dfull(lk.d)}: first-day close Rs ${f1(lk.f)}, now Rs ${f1(lk.now)} (${(lk.now/100).toFixed(1)}× the issue price).</p>`;
+  return`<div class="ipo"><div><b>${esc(i.co)}</b> ${st}${i.res?` <span class="pill p-h">${esc(i.res)} only</span>`:''}<p>${esc(i.type)} · ${f0(i.units)} units at Rs 100 · ${esc(i.range)}${o?' ('+dfull(i.open)+' to '+dfull(i.close)+')':''}</p><p>Announced ${esc(i.ann)}${i.url?` · <a href="${esc(i.url)}">Announcement</a>`:''}</p>${extra}</div><div>${open||up?`<div class="days">${dl}d</div><div class="note" style="text-align:right">${open?(dl===0?'closes today':'left'):'to open'}</div>`:''}</div></div>`;
 }
+function renderOdds(){
+  const u=+$('#o-u').value||0,a=+$('#o-a').value||0,k=Math.max(1,+$('#o-k').value||1);
+  if(!u){$('#odds').innerHTML='<p class="note">Enter the units offered.</p>';return}
+  const line=app=>{const p=odds(u,app),pk=1-(1-p)**k;return`<div><span>${f0(app)} applicants</span><b>${(p*100).toFixed(p<0.01?2:1)}% each${k>1?' · '+(pk*100).toFixed(1)+'% at least one of '+k:''} · 1 in ${f0(1/p)}</b></div>`};
+  $('#odds').innerHTML=a?line(a)+`<div><span>Oversubscription</span><b>${(a*10/u).toFixed(1)}× the units offered</b></div>`:[2e5,5e5,1e6,1.5e6].map(line).join('');
+}
+['#o-u','#o-a','#o-k'].forEach(id=>$(id).addEventListener('input',renderOdds));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-odds]');if(!b)return;$('#o-u').value=b.dataset.odds;$('#o-a').value='';renderOdds();$('#o-a').focus()});
 function renderIPO(){
+  LST=S.filter(x=>x.first>0&&x.cc[0]>=90).map(x=>({x,f:x.cc[0],pk:Math.max(...x.cc.slice(0,30)),now:x.p,d:DATES[x.first]})).sort((a,b)=>b.d.localeCompare(a.d));
+  byName={};LST.forEach(l=>byName[nmz(l.x.n)]=l);
   const li=M.ipos.filter(i=>i.open).sort((a,b)=>a.open.localeCompare(b.open));
   const act=li.filter(x=>pd(x.close)>=today),done=li.filter(x=>pd(x.close)<today).reverse();
-  $('#ipohead').textContent=act.length?`IPOs: ${act.filter(x=>pd(x.open)<=today).length} open now, ${act.filter(x=>pd(x.open)>today).length} upcoming`:'IPOs: none open today';
+  const nOpen=act.filter(x=>pd(x.open)<=today).length,nUp=act.length-nOpen,above=LST.filter(l=>l.now>100).length,ls=lstStats();
+  $('#ipohead').textContent=`IPOs: ${nOpen} open, ${nUp} upcoming; ${above} of ${LST.length} recent listings trade above the Rs 100 issue price`;
+  $('#ipokpis').innerHTML=LST.length?[['Listed in the past year',LST.length,'companies'],['Median first-day close','Rs '+f0(ls.f),(ls.f/100).toFixed(1)+'× issue price'],['Median price now','Rs '+f0(ls.now),(ls.now/100).toFixed(1)+'× issue price'],['Median fall from 30-day high',pc(ls.dd,0),'for buyers after listing']].map(([a,b,c],i)=>`<div class="kpi"><small>${a}</small><b>${b}</b> <i class="${i===3?'dn':'up'}">${c}</i></div>`).join(''):'';
   $('#ipoopen').innerHTML=act.length?act.map(ipoCard).join(''):'<p class="note">No issue is open or announced right now. New ones appear here as soon as the exchange announces them.</p>';
   $('#ipoclosed').innerHTML=done.slice(0,15).map(ipoCard).join('')||'<p class="note">None.</p>';
-  const yr=done.filter(x=>(today-pd(x.close))/864e5<=365);const secs={};yr.forEach(x=>{const k=/hydro|power|energy|urja|solar/i.test(x.co)?'Hydropower':/insurance/i.test(x.co)?'Insurance':/bank|laghubitta|finance/i.test(x.co)?'Banking & finance':'Other';secs[k]=(secs[k]||0)+1});
-  $('#ipostats').innerHTML=`${yr.length} issues in the last 12 months on record: ${Object.entries(secs).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${v} ${k.toLowerCase()}`).join(', ')}. ${yr.filter(x=>x.res).length} were reserved for local or migrant-worker applicants.`;
+  $('#lsthead').textContent=`How IPOs did after listing: allottees up a median ${((ls.now/100-1)*100).toFixed(0)}%, late buyers down ${Math.abs(ls.dd).toFixed(0)}% from the peak`;
+  $('#lsttbl tbody').innerHTML=LST.map(l=>`<tr data-s="${esc(l.x.s)}"><td class="sym">${esc(l.x.s)}</td><td>${esc(l.x.sec)}</td><td class="n">${dfull(l.d)}</td><td class="n">${f1(l.f)}</td><td class="n">${f1(l.pk)}</td><td class="n">${f1(l.now)}</td><td class="n ${cls(l.now-100)}">${pc((l.now/100-1)*100,0)}</td><td class="n ${cls(l.now-l.pk)}">${pc((l.now/l.pk-1)*100,0)}</td></tr>`).join('')||'<tr><td colspan="8" class="note">No listings in the period.</td></tr>';
+  if(!$('#o-u').value&&act[0]){$('#o-u').value=act.find(x=>!x.res)?.units||act[0].units}
+  renderOdds();
 }
 
 /* ---------- portfolio ---------- */
@@ -467,8 +542,8 @@ function openStock(sym){
   $('#d-s').textContent=`${x.n} · ${x.sec} · day range ${f1(x.dLo)} to ${f1(x.dHi)} · ${f0(x.qty)} shares traded`;
   $('#d-rsi').innerHTML=`<div class="row" style="grid-template-columns:6em minmax(0,1fr) 3em;margin-top:8px"><span>RSI 14</span><div class="bar"><i style="left:0;width:${x.R}%;background:${x.R>70?'var(--dn)':x.R<30?'var(--up)':'var(--blue2)'}"></i></div><b>${x.R.toFixed(0)}</b></div><div class="row" style="grid-template-columns:6em minmax(0,1fr) 3em"><span>52-week range</span><div class="bar"><i style="left:0;width:${x.pos*100}%;background:var(--blue2)"></i></div><b>${(x.pos*100).toFixed(0)}%</b></div><p class="note">Blue: closing price · red dashed: 50-day average · grey: 20-day average · bars: volume.</p>`;
   $('#d-div').innerHTML=x.div.length?`<h3 style="margin-top:8px">Dividend history</h3><div class="scroll"><table><thead><tr><th>Fiscal year</th><th class="n">Bonus %</th><th class="n">Cash %</th><th class="n">Announced</th></tr></thead><tbody>${x.div.map(d=>`<tr><td>${esc(d[0])}</td><td class="n">${d[1]?f2(d[1]):'–'}</td><td class="n">${d[2]?f2(d[2]):'–'}</td><td class="n">${d[3]?dfull(d[3]):'–'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No dividend on record.</p>';
-  $('#d-sig').innerHTML=`<span class="pill ${sigCls(x.sig)}" style="font-size:14px">${x.sig}</span> <span class="pill ${riskCls(x.riskL)}">${x.riskL} risk, ${x.risk}/100</span><h3 style="margin-top:12px">Short term ${x.st}/100</h3><ul class="why">${x.why.map(w=>`<li>${esc(w)}</li>`).join('')||'<li>No strong trend signal</li>'}<li>Stop-loss Rs ${f1(x.stop)}, target Rs ${f1(x.target)} (2 and 3 average daily moves)</li></ul><h3 style="margin-top:10px">Long term ${x.lt}/100</h3><ul class="why">${x.lwhy.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`;
-  $('#d-f').innerHTML=[['EPS',x.eps==null?'–':f2(x.eps)],['Book value',x.bv==null?'–':f1(x.bv)],['P/E',x.pe?x.pe.toFixed(1):x.eps==null?'–':'loss'],['Sector P/E',x.secPE.toFixed(1)],['P/B',nf(x.pb,2)],['Cash yield',x.dy.toFixed(2)+'%'],['Beta',nf(x.beta,2)],['Volatility',nf(x.vol,0,'%')],['Max drawdown',x.dd.toFixed(0)+'%'],['Avg turnover',rs(x.avgTo)],['High (period)',f1(x.hi)],['Low (period)',f1(x.lo)],['1-week',x.w1==null?'–':pc(x.w1,1)],['3-month',x.m3==null?'–':pc(x.m3,1)],['Market cap',rs(x.mcap)],['Report',esc(x.per)||'–']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+  $('#d-sig').innerHTML=`<span class="pill ${sigCls(x.sig)}" style="font-size:14px">${x.sig}</span> <span class="pill ${riskCls(x.riskL)}">${x.riskL} risk, ${x.risk}/100</span>${x.lossP==null?'<div class="risk-box">Too little trading history for a fall-risk estimate.</div>':`<div class="risk-box"><b>Risk in plain words.</b> Over the past year, ${esc(x.s)} fell more than 10% within a month <b>${x.lossP.toFixed(0)}% of the time</b> and rose more than 10% <b>${x.gainP.toFixed(0)}% of the time</b>. A bad month (1 in 20) cost about <b>${Math.abs(x.bad).toFixed(0)}%</b>, or Rs ${f0(Math.abs(x.bad)*1000)} on every Rs 1 lakh invested.</div>`}<h3 style="margin-top:12px">Short term ${x.st}/100</h3><ul class="why">${x.why.map(w=>`<li>${esc(w)}</li>`).join('')||'<li>No strong trend signal</li>'}<li>Stop-loss Rs ${f1(x.stop)}, target Rs ${f1(x.target)} (2 and 3 average daily moves)</li></ul><h3 style="margin-top:10px">Long term ${x.lt}/100</h3><ul class="why">${x.lwhy.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`;
+  $('#d-f').innerHTML=[['EPS',x.eps==null?'–':f2(x.eps)],['Book value',x.bv==null?'–':f1(x.bv)],['P/E',x.pe?x.pe.toFixed(1):x.eps==null?'–':'loss'],['Sector P/E',x.secPE.toFixed(1)],['P/B',nf(x.pb,2)],['Cash yield',x.dy.toFixed(2)+'%'],['Beta',nf(x.beta,2)],['Volatility',nf(x.vol,0,'%')],['Fall risk',x.lossP==null?'–':x.lossP.toFixed(0)+'%'],['Max drawdown',x.dd.toFixed(0)+'%'],['Avg turnover',rs(x.avgTo)],['High (period)',f1(x.hi)],['Low (period)',f1(x.lo)],['1-week',x.w1==null?'–':pc(x.w1,1)],['3-month',x.m3==null?'–':pc(x.m3,1)],['Market cap',rs(x.mcap)],['Report',esc(x.per)||'–']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
   if(!dlg.open)dlg.showModal();drawStock();
 }
 function drawStock(){if(!cur||!dlg.open)return;const c=cur.cc,L=c.length,k=Math.max(0,L-120),dts=DATES.slice(N-L);const m=n=>c.map((_,i)=>i<n-1?null:mean(c.slice(i-n+1,i+1))).slice(k);lineChart($('#d-svg'),[{v:c.slice(k),c:'var(--blue2)',w:2},{v:m(50),c:'var(--red)',dash:1},{v:m(20),c:'var(--mute)'}],dts.slice(k),{vol:cur.v.slice(cur.first).slice(k),area:'var(--blue2)'})}
@@ -490,7 +565,7 @@ tick();setInterval(tick,30000);
 function renderAll(){build();$('#fsec').innerHTML='<option value="">All sectors</option>'+[...new Set(S.map(x=>x.sec))].sort().map(s=>`<option>${esc(s)}</option>`).join('');$('#syms').innerHTML=S.map(x=>`<option value="${esc(x.s)}">${esc(x.n)}</option>`).join('');
   const at=M.asOf?new Date(M.asOf):null;
   $('#src').innerHTML=`<span class="pill ${SRC==='live'?'p-b':'p-w'}">${SRC==='live'?'Live feed':'Saved snapshot'}</span> NEPSE data as of ${at?at.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+', '+at.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+' Nepal time':'–'}${SRC==='live'?'':'. This viewer blocks outside connections, so the page shows the last saved copy of the official data; open the self-hosted version for live updates.'}`;
-  renderOverview();renderScreener();renderIdeas();renderIPO();renderPF();calc();
+  renderOverview();renderScreener();renderIdeas();renderPlan();renderIPO();renderPF();calc();
 }
 async function load(first){
   const kb=n=>(n/1048576).toFixed(1)+' MB';
