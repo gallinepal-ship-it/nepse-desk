@@ -45,8 +45,11 @@
     const dates = [...allDates].sort().slice(-days);
     const di = Object.fromEntries(dates.map((d, i) => [d, i]));
     /* latest financial report per symbol (most recent period) */
-    const fin = {};
+    const fin = {}, hist = {};
     for (const f of raw.fin || []) {
+      const rows = (f.reports || []).filter(r => parseInt(r.fy) && r.eps != null).map(r => ({ k: parseInt(r.fy) * 10 + (r.type === 'Annual Report' ? 4.5 : QN[r.quarter] || 0), q: r.type === 'Annual Report' ? 'A' : 'Q' + (QN[r.quarter] || ''), fy: r.fy_nepali || r.fy, eps: r.eps, pr: r.profit, bv: r.net_worth_per_share }));
+      rows.sort((a, b) => b.k - a.k);
+      hist[f.symbol] = rows.slice(0, 10).map(r => [r.q, r.fy, r.eps, r.pr, r.bv]);
       let best = null, bk = -1;
       for (const r of f.reports || []) {
         const fy = parseInt(r.fy); if (!fy || r.eps == null) continue;
@@ -62,6 +65,13 @@
       (div[s] = div[s] || []).push([r[6], num(r[1]), num(r[2]), r[4]]);
     }
     for (const s in div) div[s] = div[s].sort((a, b) => String(b[0]).localeCompare(String(a[0]))).slice(0, 5);
+    /* profiles, websites, disclosures */
+    const about = {}, web = {}, addr = {}, disc = {};
+    for (const x of raw.profiles || []) { if (x.profile && x.profile.length > 40) about[x.symbol] = x.profile.trim().slice(0, 2500); if (x.address) addr[x.symbol] = x.address; }
+    for (const x of raw.secs || []) if (x.website && /^(https?:\/\/)?[\w-]+(\.[\w-]+)+\/?$/i.test(x.website.trim())) web[x.symbol] = 'https://' + x.website.trim().replace(/^https?:\/\//i, '').replace(/\/$/, '');
+    for (const x of raw.disc || []) { if (!x.symbol) continue; const u = ((x.documents || [])[0] || {}).fileUrl || ''; (disc[x.symbol] = disc[x.symbol] || []).push([String(x.publishedAt || '').slice(0, 10), x.title || '', /^https:\/\/www\.nepalstock\.com\.np\//.test(u) ? u : '']); }
+    for (const k in disc) disc[k] = disc[k].sort((a, b) => b[0].localeCompare(a[0])).slice(0, 6);
+    const names = {}; for (const x of raw.secs || []) names[(x.companyName || '').toLowerCase()] = x.symbol;
     /* stocks */
     const stocks = [];
     for (const p of raw.prices) {
@@ -76,7 +86,7 @@
       if (first < 0) continue;
       for (let i = first + 1; i < c.length; i++) if (c[i] == null) c[i] = c[i - 1];
       const f = fin[p.symbol] || {};
-      stocks.push({ s: p.symbol, n: p.name, sec, ltp: p.ltp, prev: p.previous_close, hi: p.high, lo: p.low, vol: p.volume, to: p.turnover, tr: p.trades, mcap: p.market_cap * 1e6, first, c: c.map(x => x == null ? null : r1(x)), v, eps: f.eps ?? null, bv: f.bv ?? null, per: f.per || '', div: div[p.symbol] || [] });
+      stocks.push({ s: p.symbol, n: p.name, sec, ltp: p.ltp, prev: p.previous_close, hi: p.high, lo: p.low, vol: p.volume, to: p.turnover, tr: p.trades, mcap: p.market_cap * 1e6, first, c: c.map(x => x == null ? null : r1(x)), v, eps: f.eps ?? null, bv: f.bv ?? null, per: f.per || '', div: div[p.symbol] || [], hist: hist[p.symbol] || [], about: about[p.symbol] || '', web: web[p.symbol] || '', addr: addr[p.symbol] || '', disc: disc[p.symbol] || [] });
     }
     /* NEPSE index curve: market-cap-weighted chain of constituent prices, scaled to the official close */
     const nepse = raw.indices.find(x => x.index === 'NEPSE Index') || raw.indices[0];
@@ -92,7 +102,8 @@
     /* IPOs */
     const ipos = [...(raw.ipoUp || []), ...(raw.ipoOld || [])].map(x => {
       const r = parseRange(x.date_range); const t = (x.full_text || '').toLowerCase();
-      return { co: x.company, units: num(x.units), range: x.date_range, open: r && r.open, close: r && r.close, ann: x.announcement_date, res: x.reserved_for || (x.is_reserved_share ? 'Reserved' : ''), url: /^https:\/\/(www\.)?merolagani\.com\//.test(x.url || '') ? x.url : '', type: /right share/.test(t) ? 'Right share' : /\bfpo\b/.test(t) ? 'FPO' : /mutual fund|scheme/.test(t) ? 'Mutual fund' : 'IPO' };
+      const sym = names[(x.company || '').toLowerCase()] || '';
+      return { sym, about: sym ? (about[sym] || '') : '', co: x.company, units: num(x.units), range: x.date_range, open: r && r.open, close: r && r.close, ann: x.announcement_date, res: x.reserved_for || (x.is_reserved_share ? 'Reserved' : ''), url: /^https:\/\/(www\.)?merolagani\.com\//.test(x.url || '') ? x.url : '', type: /right share/.test(t) ? 'Right share' : /\bfpo\b/.test(t) ? 'FPO' : /mutual fund|scheme/.test(t) ? 'Mutual fund' : 'IPO' };
     }).filter((x, i, a) => a.findIndex(y => y.co === x.co && y.range === x.range) === i);
     const sm = {}; (raw.summary || []).forEach(x => sm[x.detail] = x.value);
     return {
@@ -117,9 +128,9 @@
     };
     const man = await get('ltp/manifest.json');
     const months = man.availableMonths.slice(-13);
-    const [prices, indices, summary, status, turnover, sectors, fin, div, ipoUp, ipoOld, ...shards] = await Promise.all([
-      get('nepse_data.json'), get('market/indices.json'), get('market/summary.json'), get('market/status.json'), get('market/history.json'), get('other/sector_codes.json'), get('company/financials.json'), get('dividend/history.json'), get('ipo/upcoming.json'), get('ipo/old.json'), ...months.map(m => get('ltp/monthly/' + m + '.json'))]);
-    return normalize({ prices, indices, summary, status, turnover, sectors, fin, div, ipoUp, ipoOld, shards });
+    const [prices, indices, summary, status, turnover, sectors, fin, div, ipoUp, ipoOld, profiles, secs, disc, ...shards] = await Promise.all([
+      get('nepse_data.json'), get('market/indices.json'), get('market/summary.json'), get('market/status.json'), get('market/history.json'), get('other/sector_codes.json'), get('company/financials.json'), get('dividend/history.json'), get('ipo/upcoming.json'), get('ipo/old.json'), get('company/profiles.json'), get('other/securities.json'), get('notify/disclosures.json'), ...months.map(m => get('ltp/monthly/' + m + '.json'))]);
+    return normalize({ prices, indices, summary, status, turnover, sectors, fin, div, ipoUp, ipoOld, profiles, secs, disc, shards });
   }
 
   const api = { normalize, loadLive, parseRange, FEED };

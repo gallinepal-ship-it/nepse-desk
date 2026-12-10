@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NEPSE trading desk</title>
-<meta name="claude:search" content="A trading and research desk for the Nepal Stock Exchange (NEPSE) on real exchange data: index chart, market map by sector, market risk gauge, screener of every listed stock with fall-risk percentages and short- and long-term signals, a smart investment planner, an IPO calendar with allotment odds and post-listing returns, portfolio risk and a brokerage cost calculator. Looks like a clean financial terminal with a deep blue header. Also called a stock dashboard, market screener or investment tracker.">
+<meta name="claude:search" content="A trading and research desk for the Nepal Stock Exchange (NEPSE) on real exchange data: index chart, market map by sector, market risk gauge, screener of every listed stock with fall-risk percentages and short- and long-term signals, a smart investment planner, company profiles with financial history, outlook and official disclosures, an IPO calendar with company briefs, allotment odds and post-listing returns, portfolio risk and a brokerage cost calculator. Looks like a clean financial terminal with a deep blue header. Also called a stock dashboard, market screener or investment tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -94,7 +94,7 @@ tbody tr:hover{background:var(--panel)}
 .ipo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;border-top:1px solid var(--rule);padding:12px 0}
 .ipo p{margin:0;font-size:13px;color:var(--mute)}
 .days{font:700 22px "Inter Tight",sans-serif;text-align:right}
-dialog{border:0;border-radius:14px;padding:0;max-width:min(960px,96vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(1040px,96vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0008}
 .dhead{display:flex;gap:12px;align-items:start;padding:16px 18px;border-bottom:1px solid var(--rule)}
 .dbody{padding:16px 18px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
@@ -116,6 +116,20 @@ dialog::backdrop{background:#0008}
 .smart div{background:var(--bg);border-radius:8px;padding:6px 10px}
 .smart small{display:block;color:var(--mute)}
 .lnk{background:none;border:0;color:var(--blue2);padding:0;min-height:0;text-decoration:underline;cursor:pointer;font-size:13px}
+
+.dabout{padding:0 18px 18px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;border-top:1px solid var(--rule);padding-top:16px}
+.prof{white-space:pre-line;font-size:14px;margin:6px 0}
+.prof-more summary{cursor:pointer;color:var(--ink);font-size:14px;list-style:none}
+.prof-more summary::-webkit-details-marker{display:none}
+.prof-more summary span{color:var(--blue2);text-decoration:underline}
+.prof-more[open] summary{display:none}
+.disc{list-style:none;padding:0;margin:6px 0;font-size:13px}
+.disc li{border-bottom:1px solid var(--rule);padding:6px 0;display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px}
+.verdict{font:700 18px "Inter Tight",sans-serif}
+.ibody{padding:16px 18px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+.ibody p{margin:6px 0 10px}
+.ttl{background:none;border:0;padding:0;min-height:0;font:600 15px Inter,sans-serif;color:var(--blue2);cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){.dabout,.ibody{grid-template-columns:minmax(0,1fr)}}
 footer{color:var(--mute);font-size:13px;border-top:1px solid var(--rule)}
 .srcbar{padding-block:10px 0;font-size:13px;color:var(--mute)}
 main .band.view{padding-top:14px}
@@ -197,7 +211,7 @@ a{color:var(--blue2)}
 
 <section class="view band" id="v-ipo"><div class="wrap">
   <h1 id="ipohead">IPOs and public issues</h1>
-  <p class="note">Issues from exchange announcements via Merolagani, dates converted from Bikram Sambat. Listing results are measured from NEPSE trading data.</p>
+  <p class="note">Click any company for a short brief: what it does, the issue terms, how similar IPOs did and a verdict. Issues from exchange announcements via Merolagani, dates converted from Bikram Sambat. Listing results are measured from NEPSE trading data.</p>
   <div class="kpis" id="ipokpis"></div>
   <div class="grid2">
     <div class="card"><h3>Open and upcoming</h3><div id="ipoopen"></div></div>
@@ -261,7 +275,8 @@ a{color:var(--blue2)}
 
 <footer class="band"><div class="wrap">NEPSE trades Monday to Friday, 11:00 to 15:00 Nepal time, with a ±10% daily price limit. Scores are model output on the data shown, not investment advice, and signals can be wrong. Size each position so its stop-loss would cost you no more than 1 to 2% of your capital.</div></footer>
 
-<dialog id="dlg"><div class="dhead"><div style="flex:1"><h2 id="d-t" style="margin:0"></h2><div class="note" id="d-s"></div></div><button id="d-x" aria-label="Close">Close</button></div><div class="dbody"><div><div class="fig" style="min-height:300px"><svg id="d-svg"></svg></div><div id="d-rsi"></div><div id="d-div"></div></div><div><div id="d-sig"></div><div class="facts" id="d-f" style="margin-top:12px"></div></div></div></dialog>
+<dialog id="dlg"><div class="dhead"><div style="flex:1"><h2 id="d-t" style="margin:0"></h2><div class="note" id="d-s"></div></div><button id="d-x" aria-label="Close">Close</button></div><div class="dbody"><div><div class="fig" style="min-height:300px"><svg id="d-svg"></svg></div><div id="d-rsi"></div><div id="d-div"></div></div><div><div id="d-sig"></div><div class="facts" id="d-f" style="margin-top:12px"></div></div></div><div class="dabout" id="d-about"></div></dialog>
+<dialog id="idlg"><div class="dhead"><div style="flex:1"><h2 id="i-t" style="margin:0"></h2><div class="note" id="i-s"></div></div><button id="i-x" aria-label="Close">Close</button></div><div class="ibody" id="i-b"></div></dialog>
 
 <script src="model.js"></script>
 <script>
@@ -468,10 +483,10 @@ function ipoCard(i){
   const st=open?'<span class="pill p-b">Open now</span>':up?'<span class="pill p-w">Upcoming</span>':'<span class="pill p-h">Closed</span>';
   let extra='';
   if(open||up){const sec=secGuess(i.co),ls=lstStats(sec),lots=Math.floor(i.units/10),p5=odds(i.units,5e5)*100,gain=10*(ls.f-100);
-    extra=`<div class="smart"><div><small>Lottery slots of 10 units</small><b>${f0(lots)}</b></div><div><small>Your chance</small>${i.res?'<b>Depends on eligible applicants</b>; usually far fewer than public issues':`<b>${p5<1?p5.toFixed(2):p5.toFixed(1)}%</b> if 5 lakh apply`}</div><div><small>Recent ${ls.own?sec.toLowerCase():''} IPOs, first-day close</small><b>Rs ${f0(ls.f)}</b> (${(ls.f/100).toFixed(1)}× issue price)</div><div><small>Risk for applicants</small><b class="up">Low</b>: pay Rs 1,000, released if not allotted</div><div><small>Gain if allotted</small><b>about Rs ${f0(gain)}</b> on 10 units at a typical first-day close${i.res?'':`; about Rs ${f0(gain*p5/100)} per application on average`}</div><div><small>Risk of buying after listing</small><b class="dn">High</b>: recent listings are ${Math.abs(ls.dd).toFixed(0)}% below their 30-day high</div></div><button class="lnk" data-odds="${i.units}" style="margin-top:6px">Check my odds</button>`}
+    extra=`<div class="smart"><div><small>Lottery slots of 10 units</small><b>${f0(lots)}</b></div><div><small>Your chance</small>${i.res?'<b>Depends on eligible applicants</b>; usually far fewer than public issues':`<b>${p5<1?p5.toFixed(2):p5.toFixed(1)}%</b> if 5 lakh apply`}</div><div><small>Recent ${ls.own?sec.toLowerCase():''} IPOs, first-day close</small><b>Rs ${f0(ls.f)}</b> (${(ls.f/100).toFixed(1)}× issue price)</div><div><small>Risk for applicants</small><b class="up">Low</b>: pay Rs 1,000, released if not allotted</div><div><small>Gain if allotted</small><b>about Rs ${f0(gain)}</b> on 10 units at a typical first-day close${i.res?'':`; about Rs ${f0(gain*p5/100)} per application on average`}</div><div><small>Risk of buying after listing</small><b class="dn">High</b>: recent listings are ${Math.abs(ls.dd).toFixed(0)}% below their 30-day high</div></div><button class="lnk" data-ipo="${M.ipos.indexOf(i)}" style="margin-top:6px;margin-right:14px">Read the summary</button><button class="lnk" data-odds="${i.units}" style="margin-top:6px">Check my odds</button>`}
   const lk=byName[nmz(i.co)];
   if(!open&&!up&&lk)extra=`<p>Listed as <button class="lnk" data-s="${esc(lk.x.s)}">${esc(lk.x.s)}</button> on ${dfull(lk.d)}: first-day close Rs ${f1(lk.f)}, now Rs ${f1(lk.now)} (${(lk.now/100).toFixed(1)}× the issue price).</p>`;
-  return`<div class="ipo"><div><b>${esc(i.co)}</b> ${st}${i.res?` <span class="pill p-h">${esc(i.res)} only</span>`:''}<p>${esc(i.type)} · ${f0(i.units)} units at Rs 100 · ${esc(i.range)}${o?' ('+dfull(i.open)+' to '+dfull(i.close)+')':''}</p><p>Announced ${esc(i.ann)}${i.url?` · <a href="${esc(i.url)}">Announcement</a>`:''}</p>${extra}</div><div>${open||up?`<div class="days">${dl}d</div><div class="note" style="text-align:right">${open?(dl===0?'closes today':'left'):'to open'}</div>`:''}</div></div>`;
+  return`<div class="ipo"><div><button class="ttl" data-ipo="${M.ipos.indexOf(i)}">${esc(i.co)}</button> ${st}${i.res?` <span class="pill p-h">${esc(i.res)} only</span>`:''}<p>${esc(i.type)} · ${f0(i.units)} units at Rs 100 · ${esc(i.range)}${o?' ('+dfull(i.open)+' to '+dfull(i.close)+')':''}</p><p>Announced ${esc(i.ann)}${i.url?` · <a href="${esc(i.url)}">Announcement</a>`:''}</p>${extra}</div><div>${open||up?`<div class="days">${dl}d</div><div class="note" style="text-align:right">${open?(dl===0?'closes today':'left'):'to open'}</div>`:''}</div></div>`;
 }
 function renderOdds(){
   const u=+$('#o-u').value||0,a=+$('#o-a').value||0,k=Math.max(1,+$('#o-k').value||1);
@@ -534,6 +549,78 @@ function calc(){
 $('#c-sym').addEventListener('input',()=>{const x=S.find(x=>x.s===$('#c-sym').value.trim().toUpperCase());if(x){$('#c-b').value=x.p;$('#c-s').value=(x.p*1.1).toFixed(1);calc()}});
 $('#copy').onclick=async()=>{const t='Symbol,Name,Sector,LTP,Day%,1M%,PE,PB,DivYield%,RSI,Risk,Short,Long,Signal\n'+S.map(x=>[x.s,'"'+x.n.replace(/"/g,'""')+'"',x.sec,x.p,x.chg.toFixed(2),x.m1==null?'':x.m1.toFixed(1),x.pe?x.pe.toFixed(1):'',x.pb?x.pb.toFixed(2):'',x.dy.toFixed(2),x.R.toFixed(0),x.risk,x.st,x.lt,x.sig].join(',')).join('\n');try{await navigator.clipboard.writeText(t);$('#toolmsg').textContent='Screener copied: '+S.length+' rows.'}catch(e){$('#csvout').hidden=false;$('#csvout').value=t;$('#csvout').select();$('#toolmsg').textContent='Clipboard blocked here; the CSV is in the box below to copy.'}};
 
+/* ---------- company profile and outlook ---------- */
+const crore=n=>n==null?'–':'Rs '+f2(n/1e7)+' cr';
+function outlook(x){
+  const h=x.hist,out=[];let sc=0;
+  if(!h.length)return{label:'No reports on file',cls:'',pts:['NEPSE has no quarterly report for this company in the feed yet.']};
+  const h0=h[0],prev=h.find(r=>r[0]===h0[0]&&r[1]!==h0[1]);
+  if(prev&&h0[3]>0&&prev[3]>0){const g=(h0[3]/prev[3]-1)*100;sc+=g>10?1:g<-10?-1:0;out.push(`Profit for ${h0[0]==='A'?'the year':h0[0]} ${esc(h0[1])} is ${crore(h0[3])}, ${g>=0?'up':'down'} ${Math.abs(g).toFixed(0)}% on the same period a year earlier.`)}
+  else if(h0[3]<0){sc-=2;out.push(`Made a loss of ${crore(-h0[3])} in the latest period (${h0[0]} ${esc(h0[1])}).`)}
+  const e=h.slice(0,4).map(r=>r[2]).filter(v=>v!=null);
+  if(e.length>=3){const ref=prev&&prev[2]!=null?prev[2]:e[e.length-1],up=e[0]>ref;out.push(`Earnings per share over the last ${e.length} reports: ${e.slice().reverse().map(v=>f1(v)).join(' → ')}; ${up?'higher':'lower'} than ${prev?'the same period a year earlier ('+f1(ref)+')':'four reports ago'}.`);sc+=up?0.5:-0.5}
+  if(h0[2]!=null&&h0[4]>0){const roe=h0[2]/h0[4]*100;sc+=roe>12?1:roe<5?-1:0;out.push(`Return on equity about ${roe.toFixed(1)}% (EPS ÷ net worth per share); ${roe>15?'strong':roe>10?'reasonable':roe>5?'modest':'weak'} for a Nepali listed company.`)}
+  if(x.divYears>=3){sc+=1;out.push(`Paid dividends in ${x.divYears} of the last 5 years.`)}else if(x.div.length===0)out.push('No dividend on record yet.');
+  if(x.eps!=null&&x.eps<=0)sc-=2;
+  const label=sc>=2?'Improving':sc>=0.5?'Steady':sc>-1?'Mixed':'Weakening';
+  return{label,cls:sc>=2?'up':sc>=0.5?'':sc>-1?'wn':'dn',pts:out};
+}
+function aboutHTML(x){
+  const o=outlook(x),ab=x.about||'',cut=ab.length>650?ab.slice(0,ab.lastIndexOf(' ',600))+'…':ab;
+  const prof=ab?(ab.length>650?`<details class="prof-more"><summary class="prof">${esc(cut)} <span>Read more</span></summary><div class="prof">${esc(ab)}</div></details>`:`<div class="prof">${esc(ab)}</div>`):`<p class="note">This company has not published a profile on NEPSE. ${esc(sectorInfo(x.n,x.sec).what)}</p>`;
+  const hist=x.hist.length?`<div class="scroll"><table><thead><tr><th>Period</th><th class="n">EPS</th><th class="n">Profit</th><th class="n">Net worth/share</th></tr></thead><tbody>${x.hist.slice(0,6).map(r=>`<tr><td>${r[0]==='A'?'Annual':r[0]} ${esc(r[1])}</td><td class="n">${r[2]==null?'–':f2(r[2])}</td><td class="n">${crore(r[3])}</td><td class="n">${r[4]==null?'–':f1(r[4])}</td></tr>`).join('')}</tbody></table></div><p class="note">Quarterly profit is cumulative for the fiscal year so far; EPS is annualised by the company.</p>`:'';
+  const disc=x.disc.length?`<ul class="disc">${x.disc.map(d=>`<li><span class="note">${d[0]?dfull(d[0]):''}</span><span>${d[2]?`<a href="${esc(d[2])}">${esc(d[1])}</a>`:esc(d[1])}</span></li>`).join('')}</ul>`:'<p class="note">No recent disclosures.</p>';
+  return`<div><h3>About ${esc(x.n)}</h3>${prof}<p class="note">${x.web?`<a href="${esc(x.web)}">${esc(x.web.replace('https://',''))}</a> · `:''}${esc(x.addr)}</p>
+  <h3 style="margin-top:12px">Outlook from its reports: <span class="${o.cls}">${o.label}</span></h3><ul class="why">${o.pts.map(t=>`<li>${t}</li>`).join('')}</ul>
+  <h3 style="margin-top:12px">What to watch</h3><ul class="why">${sectorInfo(x.n,x.sec).watch.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+  <div><h3>Financial history</h3>${hist}<h3 style="margin-top:12px">Latest official disclosures</h3>${disc}</div>`;
+}
+
+/* sector background used for profiles and IPO briefs */
+function sectorInfo(name,sec){
+  const n=String(name||'').toLowerCase();
+  if(/pharma/.test(n))return{what:'Pharmaceutical maker: produces medicines for the Nepali market, where most medicines are still imported.',watch:['Approval of new products by the Department of Drug Administration','Raw-material import costs and the rupee exchange rate','Competition from Indian generics and government price controls']};
+  if(/cement/.test(n))return{what:'Cement maker: demand follows construction and government infrastructure spending.',watch:['Construction and infrastructure spending','Energy and clinker costs','Overcapacity and price competition in Nepali cement']};
+  if(/solar/.test(n))return{what:'Solar power producer: builds solar plants and sells electricity to the Nepal Electricity Authority (NEA) under a long-term power purchase agreement.',watch:['Completion date and connection to the grid','Tariff agreed with NEA','Panel costs and loan interest rates']};
+  const by={
+    'Hydropower':{what:'Hydropower producer: builds a run-of-river or storage plant and sells electricity to the Nepal Electricity Authority (NEA) under a long-term power purchase agreement, at about Rs 4.80 a unit in the wet season and Rs 8.40 in the dry season for most run-of-river projects.',watch:['Whether the project is finished and generating, or still under construction (delays raise costs)','River flow: dry-season output can drop sharply','Transmission-line availability and floods or landslides','Debt and interest costs; many hydro companies pay no dividend for years']},
+    'Commercial banks':{what:'Commercial bank: takes deposits and lends to businesses and households, regulated by Nepal Rastra Bank.',watch:['Bad loans (NPL ratio) and loan-loss provisions','Interest-rate spread and credit growth','Nepal Rastra Bank policy changes and capital requirements']},
+    'Development banks':{what:'Development bank: a smaller regional lender regulated by Nepal Rastra Bank.',watch:['Bad loans and provisions','Merger plans, which are common in this sector','Deposit costs versus lending rates']},
+    'Finance':{what:'Finance company: lends mainly for vehicles, housing and small business, regulated by Nepal Rastra Bank.',watch:['Bad loans, which run higher than at banks','Merger plans','Funding costs']},
+    'Microfinance':{what:'Microfinance (laghubitta): small loans to low-income borrowers, mostly women, regulated by Nepal Rastra Bank.',watch:['Repayment problems and over-indebted borrowers','Interest-rate caps set by Nepal Rastra Bank','Mergers and dividend limits']},
+    'Life insurance':{what:'Life insurer: sells life and savings policies and invests the premiums, regulated by the Nepal Insurance Authority.',watch:['New business premium growth','Investment returns on bonds and deposits','Capital requirements and regulator decisions on dividends']},
+    'Non-life insurance':{what:'General insurer: covers vehicles, property, health and business risks, regulated by the Nepal Insurance Authority.',watch:['Claims from floods, earthquakes and accidents','Premium growth versus competition','Reinsurance costs']},
+    'Hotels & tourism':{what:'Hotel or tourism business: income follows tourist arrivals and domestic travel.',watch:['Tourist arrivals and airline capacity','Occupancy and room rates','Debt taken on for new properties']},
+    'Investment':{what:'Investment company: holds stakes in other companies or projects, so its value follows those holdings.',watch:['Value of its holdings','Dividends received from them','Management costs']},
+    'Microfinance ':{}};
+  return by[sec]||{what:'Manufacturing or services company: results depend on demand, input costs and competition.',watch:['Sales growth and margins','Input and import costs','Debt and expansion plans']};
+}
+
+/* ---------- IPO brief ---------- */
+const idlg=$('#idlg');
+function openIPO(k){
+  const i=M.ipos[k];if(!i)return;
+  const sec=secGuess(i.co),si=sectorInfo(i.co,sec),ls=lstStats(sec),same=LST.filter(l=>l.x.sec===sec).slice(0,6);
+  const o=i.open&&pd(i.open),c=i.close&&pd(i.close),open=o&&o<=today&&c>=today,up=o&&o>today;
+  const lots=Math.floor(i.units/10),gain=10*(ls.f-100),lk=byName[nmz(i.co)];
+  const who=i.res?`only to ${i.res.toLowerCase()}`:'to the general public';
+  $('#i-t').textContent=i.co;
+  $('#i-s').textContent=`${i.type} · ${f0(i.units)} units at Rs 100 · ${i.range}${o?' ('+dfull(i.open)+' to '+dfull(i.close)+')':''}`;
+  const verdict=open||up?(ls.f>110?{t:'Apply for 10 units',c:'up',w:`Low risk for applicants: every IPO listed in the past year still trades above Rs 100, and the money is only blocked until the lottery.`}:{t:'Apply with care',c:'wn',w:'Recent listings in this sector have not done well; read the prospectus first.'}):{t:lk?'Now trading as '+lk.x.s:'Issue closed',c:'',w:lk?`First-day close Rs ${f1(lk.f)}, now Rs ${f1(lk.now)}.`:'The lottery result appears in MeroShare.'};
+  const summary=`${esc(i.co)} ${open?'is selling':up?'will sell':'sold'} ${f0(i.units)} shares at Rs 100 each ${who}${o?`, ${open?'until':up?'from':'from'} ${dfull(open?i.close:i.open)}`:''}. ${esc(si.what)} That makes about ${f0(lots)} lottery slots of 10 shares. ${ls.n?`In the past year, ${ls.own?ls.n+' '+sec.toLowerCase()+' IPOs':'the '+ls.n+' IPOs that listed'} closed their first trading day at a median Rs ${f0(ls.f)} and trade at a median Rs ${f0(ls.now)} today, so an allotment has typically been worth about Rs ${f0(gain)} on day one. Buying after listing has been riskier: those shares sit a median ${Math.abs(ls.dd).toFixed(0)}% below their 30-day high.`:''}`;
+  $('#i-b').innerHTML=`<div><h3>Summary</h3><p>${summary}</p>${i.about?`<h3>About the company</h3><div class="prof">${esc(i.about.slice(0,1200))}${i.about.length>1200?'…':''}</div>`:''}
+    <h3>What to watch</h3><ul class="why">${si.watch.map(t=>`<li>${esc(t)}</li>`).join('')}<li>${i.res?'Reserved issue: only eligible applicants may apply, so odds are usually much better than in public issues.':'Public issues are heavily oversubscribed; most applicants get nothing.'}</li></ul>
+    <p class="note">${i.url?`Full details, including the project and issue manager, are in the <a href="${esc(i.url)}">official announcement</a> and the prospectus on SEBON's website. `:''}This brief is built from exchange data and sector background, not from the prospectus.</p></div>
+    <div><div class="card" style="background:var(--panel)"><small class="note">Verdict</small><div class="verdict ${verdict.c}">${esc(verdict.t)}</div><p class="note" style="margin:4px 0 0">${esc(verdict.w)}</p></div>
+    <div class="facts" style="margin-top:12px;grid-template-columns:minmax(0,1fr)"><div><span>Units offered</span><b>${f0(i.units)}</b></div><div><span>Price</span><b>Rs 100 (minimum 10 units, Rs 1,000)</b></div><div><span>Who can apply</span><b>${i.res?esc(i.res):'General public'}</b></div><div><span>Lottery slots</span><b>${f0(lots)}</b></div><div><span>Your chance if 5 lakh apply</span><b>${i.res?'–':(odds(i.units,5e5)*100).toFixed(1)+'%'}</b></div><div><span>Gain if allotted</span><b>about Rs ${f0(gain)}</b></div><div><span>Announced</span><b>${esc(i.ann)}</b></div></div>
+    ${same.length?`<h3 style="margin-top:14px">Recent ${esc(sec.toLowerCase())} listings</h3><div class="scroll"><table><thead><tr><th>Symbol</th><th class="n">First day</th><th class="n">Now</th><th class="n">From high</th></tr></thead><tbody>${same.map(l=>`<tr data-s="${esc(l.x.s)}"><td class="sym">${esc(l.x.s)}</td><td class="n">${f1(l.f)}</td><td class="n">${f1(l.now)}</td><td class="n ${cls(l.now-l.pk)}">${pc((l.now/l.pk-1)*100,0)}</td></tr>`).join('')}</tbody></table></div>`:''}
+    ${open||up?`<button class="pri" data-odds="${i.units}" style="margin-top:12px">Work out my odds</button>`:''}</div>`;
+  if(!idlg.open)idlg.showModal();
+}
+$('#i-x').onclick=()=>idlg.close();
+idlg.addEventListener('click',e=>{if(e.target===idlg)idlg.close();if(e.target.closest('[data-odds]')){idlg.close();location.hash='ipo'}if(e.target.closest('[data-s]'))idlg.close()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ipo]');if(b)openIPO(+b.dataset.ipo)});
+
 /* ---------- stock detail ---------- */
 const dlg=$('#dlg');let cur=null;
 function openStock(sym){
@@ -544,6 +631,7 @@ function openStock(sym){
   $('#d-div').innerHTML=x.div.length?`<h3 style="margin-top:8px">Dividend history</h3><div class="scroll"><table><thead><tr><th>Fiscal year</th><th class="n">Bonus %</th><th class="n">Cash %</th><th class="n">Announced</th></tr></thead><tbody>${x.div.map(d=>`<tr><td>${esc(d[0])}</td><td class="n">${d[1]?f2(d[1]):'–'}</td><td class="n">${d[2]?f2(d[2]):'–'}</td><td class="n">${d[3]?dfull(d[3]):'–'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No dividend on record.</p>';
   $('#d-sig').innerHTML=`<span class="pill ${sigCls(x.sig)}" style="font-size:14px">${x.sig}</span> <span class="pill ${riskCls(x.riskL)}">${x.riskL} risk, ${x.risk}/100</span>${x.lossP==null?'<div class="risk-box">Too little trading history for a fall-risk estimate.</div>':`<div class="risk-box"><b>Risk in plain words.</b> Over the past year, ${esc(x.s)} fell more than 10% within a month <b>${x.lossP.toFixed(0)}% of the time</b> and rose more than 10% <b>${x.gainP.toFixed(0)}% of the time</b>. A bad month (1 in 20) cost about <b>${Math.abs(x.bad).toFixed(0)}%</b>, or Rs ${f0(Math.abs(x.bad)*1000)} on every Rs 1 lakh invested.</div>`}<h3 style="margin-top:12px">Short term ${x.st}/100</h3><ul class="why">${x.why.map(w=>`<li>${esc(w)}</li>`).join('')||'<li>No strong trend signal</li>'}<li>Stop-loss Rs ${f1(x.stop)}, target Rs ${f1(x.target)} (2 and 3 average daily moves)</li></ul><h3 style="margin-top:10px">Long term ${x.lt}/100</h3><ul class="why">${x.lwhy.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`;
   $('#d-f').innerHTML=[['EPS',x.eps==null?'–':f2(x.eps)],['Book value',x.bv==null?'–':f1(x.bv)],['P/E',x.pe?x.pe.toFixed(1):x.eps==null?'–':'loss'],['Sector P/E',x.secPE.toFixed(1)],['P/B',nf(x.pb,2)],['Cash yield',x.dy.toFixed(2)+'%'],['Beta',nf(x.beta,2)],['Volatility',nf(x.vol,0,'%')],['Fall risk',x.lossP==null?'–':x.lossP.toFixed(0)+'%'],['Max drawdown',x.dd.toFixed(0)+'%'],['Avg turnover',rs(x.avgTo)],['High (period)',f1(x.hi)],['Low (period)',f1(x.lo)],['1-week',x.w1==null?'–':pc(x.w1,1)],['3-month',x.m3==null?'–':pc(x.m3,1)],['Market cap',rs(x.mcap)],['Report',esc(x.per)||'–']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+  $('#d-about').innerHTML=aboutHTML(x);
   if(!dlg.open)dlg.showModal();drawStock();
 }
 function drawStock(){if(!cur||!dlg.open)return;const c=cur.cc,L=c.length,k=Math.max(0,L-120),dts=DATES.slice(N-L);const m=n=>c.map((_,i)=>i<n-1?null:mean(c.slice(i-n+1,i+1))).slice(k);lineChart($('#d-svg'),[{v:c.slice(k),c:'var(--blue2)',w:2},{v:m(50),c:'var(--red)',dash:1},{v:m(20),c:'var(--mute)'}],dts.slice(k),{vol:cur.v.slice(cur.first).slice(k),area:'var(--blue2)'})}

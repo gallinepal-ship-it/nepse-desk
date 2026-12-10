@@ -10,7 +10,7 @@ const m = normalize({
   prices: rd('nepse_data.json'), indices: rd('market/indices.json'), summary: rd('market/summary.json'),
   status: rd('market/status.json'), turnover: rd('market/history.json'), sectors: rd('other/sector_codes.json'),
   fin: rd('company/financials.json'), div: rd('dividend/history.json'), ipoUp: rd('ipo/upcoming.json'),
-  ipoOld: rd('ipo/old.json'), shards: months.map(x => rd('ltp/monthly/' + x + '.json'))
+  ipoOld: rd('ipo/old.json'), profiles: rd('company/profiles.json'), secs: rd('other/securities.json'), disc: rd('notify/disclosures.json'), shards: months.map(x => rd('ltp/monthly/' + x + '.json'))
 });
 fs.writeFileSync(out, JSON.stringify(m));
 console.log('stocks', m.stocks.length, 'days', m.dates.length, m.dates[0], '→', m.dates.at(-1), 'ipos', m.ipos.length, 'bytes', fs.statSync(out).size);
